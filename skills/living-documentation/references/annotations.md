@@ -4,7 +4,7 @@ Ce qu'il faut savoir pour traiter une annotation au-delà des étapes de `SKILL.
 
 ## Le fichier
 
-Toutes les annotations d'un projet sont dans `.annotations.json`, à la racine du projet (le dossier de `.living-doc.json`). Chaque document a une liste, rangée sous son chemin relatif sans `.md` :
+Toutes les annotations d'un projet sont dans `.annotations.json`, à la racine du dossier de projet, celui que l'utilisateur a choisi dans le Module. Ce dossier n'a pas toujours de `.living-doc.json` (le Module ne le crée qu'avec les réglages du projet), et un dépôt peut porter un `.living-doc.json` plus haut : seul compte le `.annotations.json` le plus proche du document, ou le dossier donné par `--root`. Chaque document a une liste, rangée sous son chemin relatif sans `.md` :
 
 ```json
 {

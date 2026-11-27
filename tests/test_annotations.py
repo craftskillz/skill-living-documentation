@@ -82,7 +82,7 @@ class Listing(ProjectTest):
 
     def test_no_file_or_no_task(self):
         project = self.project()
-        self.assertIn('Aucune annotation à traiter.', project.run('list', project.document)[1])
+        self.assertIn('Aucune annotation à traiter. Fichier lu : ', project.run('list', project.document)[1])
 
     def test_placement_states(self):
         project = self.project([{**NOTE, 'contextBefore': 'Something else'},
@@ -93,13 +93,41 @@ class Listing(ProjectTest):
         self.assertIn('n2 [à traiter] ligne inconnue, orpheline', out)
         self.assertIn('n3 [à traiter] ligne 3, orpheline', out)
 
+    def test_the_nearest_folder_holding_the_annotations_wins_over_a_project_file_higher_up(self):
+        # Le cas d'un dépôt : arolla/.living-doc.json, et le projet du Module dans arolla/MISSIONS/IGN, sans .living-doc.json.
+        project = self.project()
+        nested = project.root / 'MISSIONS/IGN'
+        nested.mkdir(parents=True)
+        document = nested / 'mission.md'
+        document.write_text(DOCUMENT, encoding='utf-8')
+        (nested / '.annotations.json').write_text(json.dumps({'mission': [NOTE]}, indent=2), encoding='utf-8')
+        code, out, _ = project.run('list', document)
+        self.assertEqual(code, 0)
+        self.assertIn('n1 [à traiter]', out)
+        self.assertIn(f'Fichier lu : {nested.resolve() / ".annotations.json"}', out)
+        project.run('reply', document, 'n1', '--text', 'Fait.', '--done')
+        self.assertEqual(json.loads((nested / '.annotations.json').read_text())['mission'][0]['status'], 'done')
+        self.assertFalse((project.root / '.annotations.json').exists())
+
+    def test_root_can_be_forced_and_must_contain_the_document(self):
+        project = self.project([NOTE])
+        sub = project.root / 'guide'
+        (sub / '.annotations.json').write_text(json.dumps({'a': [{**NOTE, 'id': 'stale'}]}), encoding='utf-8')
+        self.assertIn('stale', project.run('list', project.document)[1])
+        out = project.run('list', project.document, '--root', project.root)[1]
+        self.assertIn('n1 [à traiter]', out)
+        self.assertNotIn('stale', out)
+        code, _, err = project.run('list', project.document, '--root', project.root / 'ailleurs')
+        self.assertEqual(code, 1)
+        self.assertIn("n'est pas dans le dossier de projet", err)
+
     def test_outside_a_project(self):
         with tempfile.TemporaryDirectory() as temp:
             document = Path(temp) / 'a.md'
             document.write_text('x', encoding='utf-8')
             code, _, err = Project.run(None, 'list', document)
             self.assertEqual(code, 1)
-            self.assertIn('pas un document Living Documentation', err)
+            self.assertIn('--root', err)
 
 
 class Replying(ProjectTest):

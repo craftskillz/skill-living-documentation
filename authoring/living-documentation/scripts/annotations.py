@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Les annotations Living Documentation, tâches laissées par l'utilisateur : les lister, y répondre, les ré-ancrer.
 
-  annotations.py list DOCUMENT.md|DOSSIER... [--all]
-  annotations.py reply DOCUMENT.md ID --text "Ce que j'ai fait." [--done]
-  annotations.py reanchor DOCUMENT.md ID --passage "nouveau passage, tel qu'affiché"
+  annotations.py list DOCUMENT.md|DOSSIER... [--all] [--root DOSSIER_DU_PROJET]
+  annotations.py reply DOCUMENT.md ID --text "Ce que j'ai fait." [--done] [--root DOSSIER_DU_PROJET]
+  annotations.py reanchor DOCUMENT.md ID --passage "nouveau passage, tel qu'affiché" [--root DOSSIER_DU_PROJET]
 
-Les annotations vivent dans `.annotations.json`, à la racine du projet (le dossier qui contient
-`.living-doc.json`), rangées sous le chemin du document sans `.md`. Ce script écrit comme le Module
+Les annotations vivent dans `.annotations.json`, à la racine du dossier de projet (le dossier choisi
+dans le Module), rangées sous le chemin du document sans `.md`. Ce dossier n'est marqué que par ce
+fichier ou par `.living-doc.json`, que le Module ne crée qu'avec les réglages du projet : le script
+retient le dossier le plus proche du document qui contient l'un des deux, sauf `--root`. Ce script écrit comme le Module
 (src/lib/annotations.ts, tessello-living-documentation) : JSON indenté de 2 espaces, sans saut de
 ligne final, chaque clé inconnue conservée à sa place.
 
@@ -36,14 +38,20 @@ class Failure(Exception):
 
 # ---- Projet et fichier ----
 
-def project_root(document):
-    """Le dossier du projet : le plus proche, en remontant, qui contient `.living-doc.json` (à défaut `.annotations.json`)."""
+def project_root(document, forced=None):
+    """Le dossier du projet : `forced`, sinon le plus proche du document, en remontant, qui contient `.annotations.json`
+    ou `.living-doc.json`. La proximité prime : un dépôt peut porter un `.living-doc.json` au-dessus du dossier de projet."""
     folders = [document.resolve().parent, *document.resolve().parent.parents]
-    for marker in (PROJECT_FILE, ANNOTATIONS_FILE):
-        for folder in folders:
-            if (folder / marker).is_file():
-                return folder
-    raise Failure(f'{document} : aucun {PROJECT_FILE} au-dessus, ce n\'est pas un document Living Documentation.')
+    if forced is not None:
+        root = forced.resolve()
+        if root not in folders:
+            raise Failure(f'{document} n\'est pas dans le dossier de projet {forced}.')
+        return root
+    for folder in folders:
+        if (folder / ANNOTATIONS_FILE).is_file() or (folder / PROJECT_FILE).is_file():
+            return folder
+    raise Failure(f'{document} : aucun {ANNOTATIONS_FILE} ni {PROJECT_FILE} au-dessus. Sans annotation, rien à traiter ; '
+                  'sinon, donner le dossier de projet choisi dans le Module avec --root.')
 
 
 def key_of(document, root):
@@ -205,10 +213,13 @@ def documents_in(paths):
             yield path
 
 
-def command_list(paths, everything):
+def command_list(paths, everything, forced=None):
     shown = 0
+    read = []
     for document in documents_in(paths):
-        root = project_root(document)
+        root = project_root(document, forced)
+        if root not in read:
+            read.append(root)
         key = key_of(document, root)
         markdown = document.read_text(encoding='utf-8')
         text = rendered_text(markdown)
@@ -230,15 +241,18 @@ def command_list(paths, everything):
             for reply in replies_of(entry):
                 print(f'  réponse ({reply["author"]}, {str(reply.get("createdAt", ""))[:10]}) : ' + reply['text'].replace('\n', '\n        '))
             print()
+    files = ', '.join(str(root / ANNOTATIONS_FILE) for root in read)
     if shown == 0:
-        print('Aucune annotation à traiter.' if not everything else 'Aucune annotation.')
+        print(('Aucune annotation à traiter.' if not everything else 'Aucune annotation.') + f' Fichier lu : {files}')
+    else:
+        print(f'Fichier lu : {files}')
 
 
-def command_reply(document, identifier, text, done):
+def command_reply(document, identifier, text, done, forced=None):
     message = text.strip()
     if not message:
         raise Failure('La réponse est vide : dire ce qui a été fait, ou la question posée.')
-    root = project_root(document)
+    root = project_root(document, forced)
     key = key_of(document, root)
     data = load(root)
     entry = find_entry(entries_of(data, key), identifier, key)
@@ -251,8 +265,8 @@ def command_reply(document, identifier, text, done):
     print(f'{identifier} : réponse ajoutée' + (', annotation traitée.' if done else ', annotation toujours à traiter.'))
 
 
-def command_reanchor(document, identifier, passage):
-    root = project_root(document)
+def command_reanchor(document, identifier, passage, forced=None):
+    root = project_root(document, forced)
     key = key_of(document, root)
     text = rendered_text(document.read_text(encoding='utf-8'))
     wanted = normalize(passage)
@@ -276,15 +290,17 @@ def command_reanchor(document, identifier, passage):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest='command', required=True)
-    listing = commands.add_parser('list', help='Les annotations à traiter des documents donnés')
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument('--root', type=Path, help='Le dossier de projet choisi dans le Module, quand la détection se trompe')
+    listing = commands.add_parser('list', parents=[common], help='Les annotations à traiter des documents donnés')
     listing.add_argument('documents', nargs='+', type=Path, help='Documents, ou dossiers dont lister tous les documents')
     listing.add_argument('--all', action='store_true', help='Aussi les annotations traitées')
-    replying = commands.add_parser('reply', help='Ajouter une réponse de l\'agent, et clore la tâche avec --done')
+    replying = commands.add_parser('reply', parents=[common], help='Ajouter une réponse de l\'agent, et clore la tâche avec --done')
     replying.add_argument('document', type=Path)
     replying.add_argument('id')
     replying.add_argument('--text', required=True)
     replying.add_argument('--done', action='store_true', help='Passer l\'annotation à « traitée »')
-    anchoring = commands.add_parser('reanchor', help='Ancrer l\'annotation sur un passage réécrit')
+    anchoring = commands.add_parser('reanchor', parents=[common], help='Ancrer l\'annotation sur un passage réécrit')
     anchoring.add_argument('document', type=Path)
     anchoring.add_argument('id')
     anchoring.add_argument('--passage', required=True)
@@ -294,11 +310,11 @@ def main(argv=None):
             if not document.is_file() and not (args.command == 'list' and document.is_dir()):
                 raise Failure(f'{document} : fichier introuvable.')
         if args.command == 'list':
-            command_list(args.documents, args.all)
+            command_list(args.documents, args.all, args.root)
         elif args.command == 'reply':
-            command_reply(args.document, args.id, args.text, args.done)
+            command_reply(args.document, args.id, args.text, args.done, args.root)
         else:
-            command_reanchor(args.document, args.id, args.passage)
+            command_reanchor(args.document, args.id, args.passage, args.root)
     except Failure as failure:
         print(failure, file=sys.stderr)
         return 1

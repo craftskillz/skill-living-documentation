@@ -1,11 +1,11 @@
 ---
 name: living-documentation
-description: Travailler dans un projet Living Documentation (module Tessello), dossier contenant `.living-doc.json` ou `liv-doc-main.md` - traiter les annotations comme des tâches (lire `.annotations.json`, faire le travail, répondre, clore, ré-ancrer), et écrire les documents Markdown avec leurs marqueurs de mise en forme, les directives en commentaires HTML (`<!-- image-width -->`, colonnes, encadrés, tableaux stylés). Utiliser pour traiter les annotations d'un tel projet, y rédiger ou modifier un document, ou régler la présentation d'un bloc.
+description: Travailler dans un projet Living Documentation (module Tessello), dossier contenant `.annotations.json`, `.living-doc.json` ou `liv-doc-main.md` - traiter les annotations comme des tâches (lire `.annotations.json`, faire le travail, répondre, clore, ré-ancrer), et écrire les documents Markdown avec leurs marqueurs de mise en forme, les directives en commentaires HTML (`<!-- image-width -->`, colonnes, encadrés, tableaux stylés). Utiliser pour traiter les annotations d'un tel projet, y rédiger ou modifier un document, ou régler la présentation d'un bloc.
 ---
 
 # Living Documentation
 
-Un projet Living Documentation est un dossier de documents Markdown, lus et édités par l'utilisateur dans le module Tessello, et par les agents directement sur disque. On le reconnaît à `.living-doc.json` à sa racine et à un `liv-doc-main.md` dans chaque dossier : ce fichier réservé donne l'ordre des entrées du dossier, ce n'est pas un document à rédiger.
+Un projet Living Documentation est un dossier de documents Markdown, lus et édités par l'utilisateur dans le module Tessello, et par les agents directement sur disque. Son **dossier de projet** est celui que l'utilisateur a choisi dans le Module ; on le reconnaît à `.annotations.json` (dès la première annotation) ou à `.living-doc.json` (dès que le projet a des réglages), à sa racine. Un dépôt peut en contenir plusieurs, et un `.living-doc.json` plus haut dans le dépôt n'en fait pas le dossier de projet. Chaque dossier peut aussi contenir un `liv-doc-main.md` : ce fichier réservé donne l'ordre des entrées du dossier, ce n'est pas un document à rédiger.
 
 Dans les commandes ci-dessous, `<skill>` est le dossier de cette skill, celui qui contient ce fichier ; les lancer depuis la racine du dépôt ou du projet.
 
@@ -21,7 +21,7 @@ Quand l'utilisateur demande de traiter les annotations, d'un document ou de tout
    python3 <skill>/scripts/annotations.py list docs/guide.md   # ou un dossier : tous ses documents
    ```
 
-   Chaque tâche donne son `id`, la ligne du Markdown, son placement, le passage, la note et les réponses déjà échangées. La dernière réponse de l'utilisateur précise la note.
+   Chaque tâche donne son `id`, la ligne du Markdown, son placement, le passage, la note et les réponses déjà échangées. La dernière réponse de l'utilisateur précise la note. La dernière ligne nomme le `.annotations.json` lu : le plus proche du document en remontant. Si ce n'est pas celui du projet de l'utilisateur, ajouter `--root <dossier de projet>` à chaque commande.
 2. **Faire le travail** demandé, dans le document, en suivant les règles des directives ci-dessous.
 3. **Ré-ancrer** l'annotation quand le passage annoté a été réécrit, sur quelques mots du nouveau texte tel qu'il s'affiche (sans syntaxe Markdown), présents une seule fois dans le document :
 
