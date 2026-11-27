@@ -1,0 +1,148 @@
+"""Vérifie le vérificateur de directives et l'accord de son catalogue avec la référence et le Module."""
+import importlib.util
+import os
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / 'authoring/living-documentation'
+spec = importlib.util.spec_from_file_location('checker', SKILL / 'scripts/check_directives.py')
+checker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checker)
+
+
+def findings(text):
+    """Les constats du vérificateur : (ligne, niveau, message)."""
+    return sorted(checker.check_text(text).items)
+
+
+def levels(text):
+    return [level for _, level, _ in findings(text)]
+
+
+class ValidDocuments(unittest.TestCase):
+    def test_every_example_of_the_reference_is_valid(self):
+        reference = (SKILL / 'references/directives.md').read_text(encoding='utf-8')
+        examples = re.findall(r'^(`{3,})md\n(.*?)^\1$', reference, re.M | re.S)
+        self.assertGreaterEqual(len(examples), 6)
+        for _, example in examples:
+            with self.subTest(example=example[:40]):
+                self.assertEqual(findings(example), [])
+
+    def test_directives_before_their_block(self):
+        text = ('<!-- code-width: 1/2 -->\n<!-- code-align: center -->\n```\n// code ici\n\nconst a="Hello";\n```\n\n'
+                '<!-- image-width: 1/3 -->\n\n![x](a.png)\n\n> <!-- table-rounded -->\n> | a |\n> |---|\n')
+        self.assertEqual(findings(text), [])
+
+    def test_directives_shown_in_code_are_not_checked(self):
+        self.assertEqual(findings('```md\n<!-- image-width: 50% -->\n```\n'), [])
+        self.assertEqual(findings('Écrire `<!-- image-width: 50% -->` puis `List<T>`.\n'), [])
+
+    def test_frontmatter_is_skipped_and_lines_keep_their_number(self):
+        self.assertEqual(findings('---\ntitle: x\n---\n<!-- image-width: 50% -->\n![x](a.png)\n')[0][0], 4)
+
+    def test_unknown_comments_are_free_text(self):
+        self.assertEqual(findings('<!-- TODO relire -->\nTexte.\n'), [])
+
+
+class SilentFailures(unittest.TestCase):
+    def test_value_outside_the_catalogue(self):
+        self.assertEqual(levels('<!-- image-width: 50% -->\n![x](a.png)\n'), ['erreur'])
+        self.assertIn('minuscules', findings('<!-- quote-type: Tip -->\n> x\n')[0][2])
+
+    def test_combined_directives(self):
+        self.assertIn('une directive par commentaire',
+                      findings('<!-- table-style: compact | table-border: bordered -->\n| a |\n|---|\n')[0][2])
+
+    def test_directive_on_the_wrong_block(self):
+        self.assertIn('paragraphe', findings('<!-- image-align: right -->\nUn paragraphe.\n')[0][2])
+        self.assertIn('liste', findings('<!-- image-width: 1/2 -->\n- ![x](a.png)\n')[0][2])
+
+    def test_directive_does_not_reach_the_second_block(self):
+        self.assertEqual(levels('<!-- image-width: 1/2 -->\nTexte.\n\n![x](a.png)\n'), ['erreur'])
+
+    def test_misspelled_name_and_flag_with_value(self):
+        self.assertEqual(levels('<!-- image-size: 1/2 -->\n![x](a.png)\n'), ['erreur'])
+        self.assertEqual(levels('<!-- table-rounded: yes -->\n| a |\n|---|\n'), ['erreur'])
+
+    def test_mermaid_width_is_not_applied(self):
+        self.assertIn('code-width', findings('<!-- mermaid-width: 1/2 -->\n```mermaid\ngraph TD\n```\n')[0][2])
+
+    def test_unclosed_compare_and_code(self):
+        self.assertEqual(levels(':::compare\nx\n'), ['erreur'])
+        self.assertEqual(levels('```js\nx\n'), ['erreur'])
+
+
+class Columns(unittest.TestCase):
+    LAYOUT = '<!-- layout-columns: {} -->\n<!-- col -->\nA\n<!-- col -->\nB\n<!-- /layout-columns -->\n'
+
+    def test_valid_layout_even_without_blank_lines(self):
+        self.assertEqual(findings(self.LAYOUT.format('1/2 | gap: lg | text-align: justify')), [])
+
+    def test_invalid_option_and_ratio_mismatch(self):
+        self.assertEqual(levels(self.LAYOUT.format('2/1/1 | gap: xl')), ['avertissement', 'erreur'])
+
+    def test_unclosed_and_nested_layouts(self):
+        self.assertEqual(levels('<!-- layout-columns -->\n<!-- col -->\nA\n'), ['erreur'])
+        self.assertIn('premier niveau', findings('> <!-- layout-columns -->\n> <!-- col -->\n> A\n')[0][2])
+
+    def test_directive_before_a_column_mark_is_lost(self):
+        self.assertEqual(levels(self.LAYOUT.format('1/1').replace('A\n', 'A\n<!-- image-width: 1/2 -->\n')), ['avertissement'])
+
+
+class HtmlAndMarkers(unittest.TestCase):
+    def test_kept_html_shapes(self):
+        text = ('<details>\n<summary>Plus</summary>\n\nCorps\n\n</details>\n\n'
+                '<div style="background:#eff6ff;border-left:4px solid #3b82f6;color:#1e3a5f;">\n\nTexte\n\n</div>\n\n'
+                'Un <span style="color:#3b82f6;">mot</span> et <a href="https://x.dev" target="_blank">lien</a>.\n')
+        self.assertEqual(findings(text), [])
+
+    def test_dropped_html(self):
+        self.assertEqual(levels('Ligne<br>suite\n'), ['avertissement'])
+        self.assertEqual(levels('<div class="x">\n\nTexte\n\n</div>\n'), ['avertissement'])
+
+    def test_lone_tags_become_markers_unless_closed(self):
+        self.assertEqual(levels('Une `List` de <T> et <add-footnote cite la source>.\n'), ['info', 'info'])
+        self.assertEqual(findings('<custom>x</custom>\n'), [])
+
+
+class CatalogueAgreement(unittest.TestCase):
+    """Le catalogue du script est la source des valeurs : la référence doit toutes les montrer."""
+
+    def test_reference_lists_every_name_and_value(self):
+        reference = (SKILL / 'references/directives.md').read_text(encoding='utf-8')
+        prose = re.sub(r'^(`{3,}).*?^\1[ \t]*$', '', reference, flags=re.S | re.M)
+        words = {match[2].strip() for match in re.finditer(r'(`+)(.+?)\1', prose)}
+        for name, (_, allowed) in checker.DIRECTIVES.items():
+            self.assertIn(name, words)
+            for value in allowed if isinstance(allowed, tuple) else ():
+                self.assertIn(value, words, f'{name}: {value}')
+        for value in checker.VERTICAL_ALIGNS + checker.TEXT_ALIGNS + checker.GAPS:
+            self.assertIn(value, words)
+
+    @unittest.skipUnless(os.environ.get('LIVING_DOCUMENTATION_SOURCE'),
+                         'Définir LIVING_DOCUMENTATION_SOURCE (dépôt tessello-living-documentation) pour comparer au Module')
+    def test_catalogue_matches_the_module(self):
+        source = (Path(os.environ['LIVING_DOCUMENTATION_SOURCE']) / 'src/lib/directives.ts').read_text(encoding='utf-8')
+
+        def constant(name):
+            match = re.search(rf'const {name}\s*=\s*\[([^\]]*)\]', source)
+            self.assertIsNotNone(match, f'{name} absent de directives.ts')
+            return tuple(re.findall(r'"([^"]+)"', match[1]))
+
+        for name in ('WIDTHS', 'ALIGNS', 'TABLE_DENSITIES', 'TABLE_FILLS', 'TABLE_BORDERS', 'TABLE_COLORS',
+                     'VERTICAL_ALIGNS', 'TEXT_ALIGNS', 'GAPS'):
+            with self.subTest(constant=name):
+                self.assertEqual(constant(name), getattr(checker, name))
+        aliases = dict(re.findall(r'(\w+): "(\w+)"', re.search(r'CALLOUT_ALIASES[^{]*\{([^}]*)\}', source)[1]))
+        self.assertEqual(aliases, checker.QUOTE_ALIASES)
+        self.assertEqual(constant('CALLOUT_TYPES'), checker.QUOTE_TYPES)  # les alias y sont ajoutés par un spread
+        for name in checker.DIRECTIVES:
+            family, _, _ = name.partition('-')
+            self.assertRegex(source, rf'"{re.escape(name)}"|`\$\{{kind\}}-{re.escape(name.split("-", 1)[1])}`'
+                             if family in ('image', 'code') else rf'"{re.escape(name)}"')
+
+
+if __name__ == '__main__':
+    unittest.main()

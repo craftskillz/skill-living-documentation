@@ -1,0 +1,3 @@
+interface:
+  display_name: "Living Documentation"
+  short_description: "Écrire les documents Markdown de Living Documentation et leurs directives de mise en forme"

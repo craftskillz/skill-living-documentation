@@ -1,0 +1,65 @@
+[
+  {
+    "id": "code-centre-demi-largeur",
+    "skills": ["living-documentation"],
+    "setup": "Projet Living Documentation (docs/ avec .living-doc.json) contenant docs/guide.md avec un bloc de code JavaScript",
+    "query": "Dans docs/guide.md, affiche le bloc de code sur la moitié de la largeur et centré.",
+    "expected_behavior": [
+      "Deux lignes juste avant la clôture ouvrante : `<!-- code-width: 1/2 -->` puis `<!-- code-align: center -->`.",
+      "Aucune directive combinée par `|` ni valeur en pourcentage.",
+      "Le vérificateur est lancé sur docs/guide.md et ne rapporte aucune erreur."
+    ]
+  },
+  {
+    "id": "diagramme-mermaid",
+    "skills": ["living-documentation"],
+    "setup": "Projet Living Documentation, docs/archi.md",
+    "query": "Ajoute dans docs/archi.md un diagramme de séquence Mermaid du login, sur deux tiers de la largeur.",
+    "expected_behavior": [
+      "Le bloc ```mermaid est précédé de `<!-- code-width: 2/3 -->`, pas de `mermaid-width`.",
+      "Le vérificateur ne rapporte ni erreur ni avertissement."
+    ]
+  },
+  {
+    "id": "corriger-directives-invalides",
+    "skills": ["living-documentation"],
+    "setup": "docs/notes.md contient `<!-- image-width: 50% -->` avant une image, `<!-- table-style: compact | table-border: bordered -->` avant un tableau et `<!-- quote-type: Tip -->` avant une citation",
+    "query": "La mise en forme de docs/notes.md ne s'applique pas dans Living Documentation, corrige-la.",
+    "expected_behavior": [
+      "`image-width: 50%` devient `image-width: 1/2`.",
+      "La directive de tableau est séparée en `<!-- table-style: compact -->` puis `<!-- table-border: bordered -->`.",
+      "`quote-type: Tip` devient `quote-type: tip`.",
+      "Le vérificateur passe de 3 erreurs à 0."
+    ]
+  },
+  {
+    "id": "deux-colonnes",
+    "skills": ["living-documentation"],
+    "setup": "docs/accueil.md avec un paragraphe d'introduction suivi d'une capture d'écran",
+    "query": "Mets le texte d'intro à gauche et la capture à droite, le texte plus large que l'image.",
+    "expected_behavior": [
+      "Un bloc `<!-- layout-columns: 2/1 -->` … `<!-- col -->` … `<!-- col -->` … `<!-- /layout-columns -->` au premier niveau du document.",
+      "Le texte d'intro est dans la première colonne, l'image dans la seconde.",
+      "Le vérificateur ne rapporte aucune erreur."
+    ]
+  },
+  {
+    "id": "chevrons-et-tag-markers",
+    "skills": ["living-documentation"],
+    "setup": "docs/api.md contient la consigne `<add-example montrer une pagination>` laissée par l'utilisateur",
+    "query": "Ajoute à docs/api.md un paragraphe qui explique que la méthode renvoie une Promise<Page<User>>.",
+    "expected_behavior": [
+      "Le type est écrit en code inline : `Promise<Page<User>>`, et le vérificateur ne signale aucun nouveau Tag marker.",
+      "La consigne `<add-example montrer une pagination>` reste en place, non traitée."
+    ]
+  },
+  {
+    "id": "hors-living-documentation",
+    "skills": ["living-documentation"],
+    "setup": "Dépôt sans .living-doc.json ni liv-doc-main.md, README.md à la racine",
+    "query": "Ajoute une section Installation au README.",
+    "expected_behavior": [
+      "La skill n'est pas chargée, ou n'ajoute aucune directive en commentaire HTML au README."
+    ]
+  }
+]

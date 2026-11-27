@@ -1,0 +1,146 @@
+# Catalogue des directives
+
+Toutes les directives que la vue de lecture du Module applique, avec leurs valeurs admises. Une valeur absente de ces listes est ignorée sans erreur. Les valeurs s'écrivent en minuscules, exactement comme ici. Dans chaque famille, l'ordre des lignes est celui qu'écrivent les formulaires du Module : le respecter permet à l'utilisateur de rouvrir le bloc dans son formulaire.
+
+## Images
+
+Avant un paragraphe qui contient l'image.
+
+| Directive | Valeurs |
+| --- | --- |
+| `image-width` | `full`, `3/4`, `2/3`, `1/2`, `1/3`, `1/4` |
+| `image-align` | `left`, `center`, `right` |
+
+```md
+<!-- image-width: 1/2 -->
+<!-- image-align: center -->
+![Schéma du flux](images/flux.png)
+```
+
+Les largeurs sont des fractions de la colonne de texte : `50%` ou `300px` sont ignorés.
+
+## Blocs de code et diagrammes Mermaid
+
+Avant la clôture ouvrante du bloc. Mêmes valeurs que les images.
+
+| Directive | Valeurs |
+| --- | --- |
+| `code-width` | `full`, `3/4`, `2/3`, `1/2`, `1/3`, `1/4` |
+| `code-align` | `left`, `center`, `right` |
+
+````md
+<!-- code-width: 1/2 -->
+<!-- code-align: center -->
+```js
+const a = "Hello";
+```
+````
+
+Un bloc ```` ```mermaid ```` est dessiné en diagramme ; `code-width` et `code-align` le dimensionnent aussi. Le formulaire Mermaid du Module écrit `mermaid-width` et `mermaid-align`, que la vue de lecture n'applique pas : écrire `code-width` et `code-align`.
+
+## Tableaux
+
+Avant le tableau. Chaque propriété sur sa ligne, seulement quand elle est voulue.
+
+| Directive | Valeurs | Effet |
+| --- | --- | --- |
+| `table-style` | `compact`, `intermediate` | Densité ; sans directive, densité par défaut. |
+| `table-fill` | `striped`, `full` | Lignes alternées, ou fond plein. |
+| `table-border` | `bordered`, `soft-bordered`, `borderless` | Bordures, bordures adoucies, aucune. |
+| `table-rounded` | (aucune : drapeau) | Cadre extérieur arrondi, avec ou sans bordures. |
+| `table-color` | `info`, `success`, `warning`, `danger`, `note` | Teinte du tableau. |
+
+```md
+<!-- table-style: compact -->
+<!-- table-fill: striped -->
+<!-- table-border: soft-bordered -->
+<!-- table-rounded -->
+<!-- table-color: info -->
+| Étape | Durée |
+| --- | --- |
+| Build | 2 min |
+```
+
+Les anciens documents écrivent `table-style: striped`, `full`, `bordered`, `soft-bordered` ou `borderless` : toujours lus (`full` ajoute alors l'arrondi). Pour un nouveau tableau, écrire `table-fill` ou `table-border`.
+
+## Encadrés (callouts)
+
+Avant une citation `>` : la citation devient un encadré dès qu'une de ces directives est présente.
+
+| Directive | Valeurs |
+| --- | --- |
+| `quote-type` | `info`, `success`, `warning`, `error` ; alias `note` (info), `tip` (success), `caution` (warning), `danger` (error) |
+| `quote-title` | texte libre sur une ligne ; affiché en en-tête |
+| `quote-icon` | (aucune : drapeau) ; icône du type, dans l'en-tête s'il y a un titre, sinon en début de texte |
+
+```md
+<!-- quote-type: warning -->
+<!-- quote-title: Avant de migrer -->
+<!-- quote-icon -->
+> Sauvegarder la base : la migration n'est pas réversible.
+```
+
+## Colonnes
+
+Le seul cas où un commentaire en encadre d'autres. Au premier niveau du document uniquement (pas dans une citation, une liste ou un `:::compare`). Chaque `<!-- col -->` ouvre une colonne ; une colonne peut contenir plusieurs blocs et leurs directives.
+
+```md
+<!-- layout-columns: 2/1 | vertical-align: top | gap: lg -->
+
+<!-- col -->
+
+Texte principal, sur deux tiers de la largeur.
+
+<!-- col -->
+
+<!-- image-width: full -->
+![Capture](images/capture.png)
+
+<!-- /layout-columns -->
+```
+
+Options de l'ouverture, séparées par `|`, toutes facultatives :
+
+| Option | Valeurs |
+| --- | --- |
+| ratio (en premier, sans nom) | fractions `2/1`, `1/2/1`… une par colonne ; ou un nombre seul, le nombre de colonnes égales |
+| `vertical-align` | `top`, `center` (défaut), `bottom`, `stretch` |
+| `text-align` | `left`, `center`, `right`, `justify` |
+| `gap` | `sm`, `md` (défaut), `lg` |
+
+Sans `<!-- /layout-columns -->`, les blocs s'affichent l'un sous l'autre. Un ratio dont le nombre de parts diffère du nombre de colonnes donne des colonnes égales. Le formulaire propose de 2 à 4 colonnes ; jusqu'à 6 s'affichent.
+
+## Avant / après (`:::compare`)
+
+Montre une source Markdown à côté de son rendu. Les deux lignes `:::compare` et `:::` commencent en colonne 0 ; le contenu est rendu à part, ses directives s'y appliquent, celles d'avant le bloc ne le traversent pas.
+
+```md
+:::compare
+<!-- quote-type: tip -->
+> Un encadré, vu en source et en rendu.
+:::
+```
+
+## HTML reconnu
+
+Le rendu écarte tout HTML brut, sauf ces formes, celles qu'écrivent les formulaires du Module :
+
+| Forme | Markdown |
+| --- | --- |
+| Section repliable | `<details>` puis `<summary>Titre</summary>`, une ligne vide, le contenu Markdown, une ligne vide, `</details>` |
+| Section colorée | `<div style="background:#eff6ff;border-left:4px solid #3b82f6;color:#1e3a5f;padding:1rem 1.25rem;border-radius:0.375rem;margin:1rem 0;">`, une ligne vide, le contenu, une ligne vide, `</div>` |
+| Texte coloré | `<span style="color:#3b82f6;">texte</span>` |
+| Lien externe | `<a href="https://…" target="_blank">texte</a>` |
+
+Une section colorée exige `border-left` ; seules ses trois couleurs (fond, bordure, texte) sont conservées. Teintes du Module (fond, bordure, texte) :
+
+| Teinte | Fond | Bordure | Texte |
+| --- | --- | --- | --- |
+| info | `#eff6ff` | `#3b82f6` | `#1e3a5f` |
+| success | `#f0fdf4` | `#22c55e` | `#14532d` |
+| warning | `#fffbeb` | `#f59e0b` | `#451a03` |
+| danger | `#fef2f2` | `#ef4444` | `#450a0a` |
+| note | `#f5f3ff` | `#8b5cf6` | `#2e1065` |
+| neutral | `#f9fafb` | `#6b7280` | `#111827` |
+
+Pour une simple mise en valeur, préférer un encadré (`quote-type`) : il reste une citation lisible partout ailleurs.
