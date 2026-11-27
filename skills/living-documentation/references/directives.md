@@ -142,7 +142,7 @@ L'ouverture s'écrit `card`, puis `:` et le titre s'il y en a un, puis les optio
 | Option | Valeurs |
 | --- | --- |
 | titre (en premier, après `card:`) | texte libre sur une ligne, sans `\|` ni `--` ; deux-points admis |
-| `style` | `plain` (défaut : un cadre sobre avec bandeau de titre), `bristol` (fiche bristol : papier crème, titre rouge, trous perforés en haut), `deck` (carte à jouer) |
+| `style` | `plain` (défaut : un cadre sobre avec bandeau de titre), `bristol` (fiche bristol : papier crème à petits carreaux, trous perforés en haut, titre rouge souligné d'un filet), `deck` (carte à jouer) |
 | `color` | le fond : `white`, `cream`, `lemon`, `peach`, `rose`, `lavender`, `sky`, `mint`, `sage`, `slate`, `navy`, `forest` (les deux derniers foncés) ; sans `color`, celui du style. Les couleurs du texte et du titre suivent le fond : ne pas en écrire d'autres |
 | `width` | `full` (défaut), `3/4`, `2/3`, `1/2`, `1/3`, `1/4`, comme les images |
 | `align` | `left` (défaut), `center`, `right` |
