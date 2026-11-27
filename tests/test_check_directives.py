@@ -66,8 +66,11 @@ class SilentFailures(unittest.TestCase):
         self.assertEqual(levels('<!-- image-size: 1/2 -->\n![x](a.png)\n'), ['erreur'])
         self.assertEqual(levels('<!-- table-rounded: yes -->\n| a |\n|---|\n'), ['erreur'])
 
-    def test_mermaid_width_is_not_applied(self):
-        self.assertIn('code-width', findings('<!-- mermaid-width: 1/2 -->\n```mermaid\ngraph TD\n```\n')[0][2])
+    def test_mermaid_size_before_a_diagram_only(self):
+        self.assertEqual(findings('<!-- mermaid-width: 1/2 -->\n<!-- mermaid-align: center -->\n```mermaid\ngraph TD\n```\n'), [])
+        self.assertEqual(findings('<!-- code-width: 1/2 -->\n```mermaid\ngraph TD\n```\n'), [])
+        self.assertIn('diagramme Mermaid', findings('<!-- mermaid-width: 1/2 -->\n```js\nx\n```\n')[0][2])
+        self.assertEqual(levels('<!-- mermaid-width: 50% -->\n```mermaid\ngraph TD\n```\n'), ['erreur'])
 
     def test_unclosed_compare_and_code(self):
         self.assertEqual(levels(':::compare\nx\n'), ['erreur'])
@@ -173,6 +176,10 @@ class CatalogueAgreement(unittest.TestCase):
         self.assertEqual(constant('CALLOUT_TYPES'), checker.QUOTE_TYPES)  # les alias y sont ajoutés par un spread
         for name in checker.DIRECTIVES:
             family, _, _ = name.partition('-')
+            if family == 'mermaid':  # read by render.ts as code-* before a Mermaid block
+                renderer = (Path(os.environ['LIVING_DOCUMENTATION_SOURCE']) / 'src/lib/render.ts').read_text(encoding='utf-8')
+                self.assertIn('/^mermaid-/, "code-"', renderer)
+                continue
             self.assertRegex(source, rf'"{re.escape(name)}"|`\$\{{kind\}}-{re.escape(name.split("-", 1)[1])}`'
                              if family in ('image', 'code') else rf'"{re.escape(name)}"')
 

@@ -43,12 +43,14 @@ DIRECTIVES = {
     'image-align': ('image', ALIGNS),
     'code-width': ('code', WIDTHS),
     'code-align': ('code', ALIGNS),
+    'mermaid-width': ('mermaid', WIDTHS),
+    'mermaid-align': ('mermaid', ALIGNS),
     'quote-type': ('quote', QUOTE_TYPES + tuple(QUOTE_ALIASES)),
     'quote-title': ('quote', '*'),
     'quote-icon': ('quote', None),
 }
 FAMILIES = ('table-', 'image-', 'code-', 'quote-', 'mermaid-')
-BLOCK_NAMES = {'table': 'un tableau', 'image': 'une image', 'code': 'un bloc de code',
+BLOCK_NAMES = {'table': 'un tableau', 'image': 'une image', 'code': 'un bloc de code', 'mermaid': 'un diagramme Mermaid',
                'quote': 'une citation', 'paragraph': 'un paragraphe', 'list': 'une liste',
                'heading': 'un titre', 'compare': 'un bloc :::compare', 'html': 'du HTML',
                'columns': 'une mise en colonnes', 'other': 'un autre bloc', 'end': 'la fin du conteneur'}
@@ -100,8 +102,9 @@ def comment_of(text):
 def block_kind(lines, at):
     """Le genre du bloc qui commence à `lines[at]` (texte déjà dépouillé des `>` du conteneur)."""
     first = lines[at][1].strip()
-    if FENCE.match(first):
-        return 'code'
+    fence = FENCE.match(first)
+    if fence:
+        return 'mermaid' if first[len(fence[1]):].strip().lower() == 'mermaid' else 'code'
     if first.startswith('>'):
         return 'quote'
     if first.startswith(':::compare'):
@@ -206,9 +209,7 @@ def check_container(report, lines, root):
             if not match:
                 continue
             name, value = match[1].lower(), match[2]
-            if name.startswith('mermaid-'):
-                report.add(number, 'avertissement', f'`{name}` n\'est pas appliquée par la vue de lecture : écrire `code-{name[8:]}` avant le bloc mermaid.')
-            elif name in DIRECTIVES:
+            if name in DIRECTIVES:
                 target = check_value(report, number, name, value)
                 if target:
                     pending.append((number, name, target))
@@ -217,7 +218,8 @@ def check_container(report, lines, root):
             continue
         kind = block_kind(lines, at)
         for directive_line, name, target in pending:
-            if target != kind:
+            # Un diagramme Mermaid est un bloc de code : `code-*` le dimensionne aussi.
+            if target != kind and not (target == 'code' and kind == 'mermaid'):
                 report.add(directive_line, 'erreur', f'`{name}` vise {BLOCK_NAMES[target]} mais le bloc suivant est {BLOCK_NAMES[kind]} : ignorée.')
         pending = []
         at = consume_block(report, lines, at, kind)
@@ -276,7 +278,7 @@ def consume_block(report, lines, at, kind):
     """Avance au-delà du bloc qui commence à `at`, en vérifiant ce qu'il contient."""
     number, text = lines[at]
     stripped = text.strip()
-    if kind == 'code':
+    if kind in ('code', 'mermaid'):
         fence = FENCE.match(stripped)[1]
         end = next((j for j in range(at + 1, len(lines))
                     if re.match(rf'^{re.escape(fence[0])}{{{len(fence)},}}[ \t]*$', lines[j][1].strip())), None)

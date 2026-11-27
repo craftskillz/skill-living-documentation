@@ -36,7 +36,21 @@ const a = "Hello";
 ```
 ````
 
-Un bloc ```` ```mermaid ```` est dessiné en diagramme ; `code-width` et `code-align` le dimensionnent aussi. Le formulaire Mermaid du Module écrit `mermaid-width` et `mermaid-align`, que la vue de lecture n'applique pas : écrire `code-width` et `code-align`.
+Un bloc ```` ```mermaid ```` est dessiné en diagramme. Le formulaire du Module écrit pour lui `mermaid-width` et `mermaid-align`, mêmes valeurs ; `code-width` et `code-align` le dimensionnent aussi. Devant un autre bloc de code, `mermaid-*` est ignorée.
+
+| Directive | Valeurs |
+| --- | --- |
+| `mermaid-width` | `full`, `3/4`, `2/3`, `1/2`, `1/3`, `1/4` |
+| `mermaid-align` | `left`, `center`, `right` |
+
+````md
+<!-- mermaid-width: 1/2 -->
+<!-- mermaid-align: center -->
+```mermaid
+graph TD
+  A --> B
+```
+````
 
 ## Tableaux
 
