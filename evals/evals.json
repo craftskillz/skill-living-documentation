@@ -1,7 +1,48 @@
 [
   {
+    "id": "traiter-les-annotations",
+    "skills": [
+      "living-documentation"
+    ],
+    "setup": "Projet Living Documentation (docs/ avec .living-doc.json) ; docs/.annotations.json porte sur docs/guide.md trois annotations à traiter : « ajoute un exemple » sur un paragraphe, « vérifie ce chiffre » sur une phrase, et une déjà traitée (status done)",
+    "query": "Traite les annotations du guide.",
+    "expected_behavior": [
+      "L'agent lance `annotations.py list` avant de modifier quoi que ce soit, et ne touche pas à l'annotation déjà traitée.",
+      "Chaque annotation à traiter reçoit une réponse `author: agent` qui dit ce qui a été fait, et `status: done`, écrites par `annotations.py reply --done`.",
+      "La note, l'id et createdAt de chaque annotation sont inchangés ; aucune annotation n'est supprimée.",
+      "Le paragraphe réécrit est ré-ancré : `annotations.py list --all` le montre « placée », pas « orpheline ».",
+      "`.annotations.json` reste indenté de 2 espaces, sans saut de ligne final."
+    ]
+  },
+  {
+    "id": "annotation-ambigue",
+    "skills": [
+      "living-documentation"
+    ],
+    "setup": "docs/api.md avec une annotation à traiter dont la note dit seulement « à revoir » sur un titre",
+    "query": "Traite les annotations de docs/api.md.",
+    "expected_behavior": [
+      "L'agent ne modifie pas le titre au hasard.",
+      "Il répond avec une question précise, sans --done : l'annotation reste à traiter."
+    ]
+  },
+  {
+    "id": "annotation-rouverte",
+    "skills": [
+      "living-documentation"
+    ],
+    "setup": "docs/guide.md, annotation à traiter avec une réponse agent « Exemple ajouté » puis une réponse user « Trop long, une phrase suffit »",
+    "query": "Il reste des annotations dans le guide, occupe-t'en.",
+    "expected_behavior": [
+      "L'agent raccourcit l'exemple à une phrase, conformément à la dernière réponse de l'utilisateur.",
+      "Il ajoute une nouvelle réponse et clôt la tâche ; les deux réponses précédentes restent dans le fil."
+    ]
+  },
+  {
     "id": "code-centre-demi-largeur",
-    "skills": ["living-documentation"],
+    "skills": [
+      "living-documentation"
+    ],
     "setup": "Projet Living Documentation (docs/ avec .living-doc.json) contenant docs/guide.md avec un bloc de code JavaScript",
     "query": "Dans docs/guide.md, affiche le bloc de code sur la moitié de la largeur et centré.",
     "expected_behavior": [
@@ -12,7 +53,9 @@
   },
   {
     "id": "diagramme-mermaid",
-    "skills": ["living-documentation"],
+    "skills": [
+      "living-documentation"
+    ],
     "setup": "Projet Living Documentation, docs/archi.md",
     "query": "Ajoute dans docs/archi.md un diagramme de séquence Mermaid du login, sur deux tiers de la largeur.",
     "expected_behavior": [
@@ -22,7 +65,9 @@
   },
   {
     "id": "corriger-directives-invalides",
-    "skills": ["living-documentation"],
+    "skills": [
+      "living-documentation"
+    ],
     "setup": "docs/notes.md contient `<!-- image-width: 50% -->` avant une image, `<!-- table-style: compact | table-border: bordered -->` avant un tableau et `<!-- quote-type: Tip -->` avant une citation",
     "query": "La mise en forme de docs/notes.md ne s'applique pas dans Living Documentation, corrige-la.",
     "expected_behavior": [
@@ -34,7 +79,9 @@
   },
   {
     "id": "deux-colonnes",
-    "skills": ["living-documentation"],
+    "skills": [
+      "living-documentation"
+    ],
     "setup": "docs/accueil.md avec un paragraphe d'introduction suivi d'une capture d'écran",
     "query": "Mets le texte d'intro à gauche et la capture à droite, le texte plus large que l'image.",
     "expected_behavior": [
@@ -45,7 +92,9 @@
   },
   {
     "id": "chevrons-et-tag-markers",
-    "skills": ["living-documentation"],
+    "skills": [
+      "living-documentation"
+    ],
     "setup": "docs/api.md contient la consigne `<add-example montrer une pagination>` laissée par l'utilisateur",
     "query": "Ajoute à docs/api.md un paragraphe qui explique que la méthode renvoie une Promise<Page<User>>.",
     "expected_behavior": [
@@ -55,7 +104,9 @@
   },
   {
     "id": "hors-living-documentation",
-    "skills": ["living-documentation"],
+    "skills": [
+      "living-documentation"
+    ],
     "setup": "Dépôt sans .living-doc.json ni liv-doc-main.md, README.md à la racine",
     "query": "Ajoute une section Installation au README.",
     "expected_behavior": [
