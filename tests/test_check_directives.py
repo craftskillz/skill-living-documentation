@@ -100,6 +100,7 @@ class Cards(unittest.TestCase):
         self.assertEqual(findings('<!-- card -->\nTexte.\n<!-- /card -->\n'), [])
         self.assertEqual(findings('<!-- card | style: deck -->\nTexte.\n<!-- /card -->\n'), [])
         self.assertEqual(findings('<!-- card: Note : à lire -->\nTexte.\n<!-- /card -->\n'), [])
+        self.assertEqual(findings('<!-- card: T | style: deck | color: navy | width: 1/3 -->\nTexte.\n<!-- /card -->\n'), [])
 
     def test_cards_nest_and_go_in_and_around_columns(self):
         self.assertEqual(findings('<!-- card: A -->\n<!-- card: B -->\nX\n<!-- /card -->\nY\n<!-- /card -->\n'), [])
@@ -111,6 +112,7 @@ class Cards(unittest.TestCase):
 
     def test_invalid_options(self):
         self.assertEqual(levels('<!-- card: T | style: neon -->\nX\n<!-- /card -->\n'), ['erreur'])
+        self.assertEqual(levels('<!-- card: T | color: #ff0000 -->\nX\n<!-- /card -->\n'), ['erreur'])
         self.assertEqual(levels('<!-- card: T | width: 50% -->\nX\n<!-- /card -->\n'), ['erreur'])
         self.assertEqual(levels('<!-- card: T | colour: red -->\nX\n<!-- /card -->\n'), ['erreur'])
         self.assertEqual(findings('<!-- card: T | style: Deck -->\nX\n<!-- /card -->\n'), [])  # le Module lit les options en minuscules
@@ -154,7 +156,7 @@ class CatalogueAgreement(unittest.TestCase):
             self.assertIn(name, words)
             for value in allowed if isinstance(allowed, tuple) else ():
                 self.assertIn(value, words, f'{name}: {value}')
-        for value in checker.VERTICAL_ALIGNS + checker.TEXT_ALIGNS + checker.GAPS + checker.CARD_STYLES:
+        for value in checker.VERTICAL_ALIGNS + checker.TEXT_ALIGNS + checker.GAPS + checker.CARD_STYLES + checker.CARD_COLORS:
             self.assertIn(value, words)
 
     @unittest.skipUnless(os.environ.get('LIVING_DOCUMENTATION_SOURCE'),
@@ -168,7 +170,7 @@ class CatalogueAgreement(unittest.TestCase):
             return tuple(re.findall(r'"([^"]+)"', match[1]))
 
         for name in ('WIDTHS', 'ALIGNS', 'TABLE_DENSITIES', 'TABLE_FILLS', 'TABLE_BORDERS', 'TABLE_COLORS',
-                     'VERTICAL_ALIGNS', 'TEXT_ALIGNS', 'GAPS', 'CARD_STYLES'):
+                     'VERTICAL_ALIGNS', 'TEXT_ALIGNS', 'GAPS', 'CARD_STYLES', 'CARD_COLORS'):
             with self.subTest(constant=name):
                 self.assertEqual(constant(name), getattr(checker, name))
         aliases = dict(re.findall(r'(\w+): "(\w+)"', re.search(r'CALLOUT_ALIASES[^{]*\{([^}]*)\}', source)[1]))

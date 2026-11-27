@@ -59,7 +59,7 @@ Lire le [catalogue des directives](references/directives.md) avant d'en écrire 
 
 - **Place** : sur les lignes juste avant le bloc visé ; une ligne vide entre elles et le bloc est tolérée. La directive vaut pour ce seul bloc : chaque bloc à mettre en forme porte les siennes.
 - **Bloc visé** : une directive `image-*` précède un paragraphe contenant l'image, `code-*` un bloc de code ou un diagramme, `mermaid-*` un diagramme ```` ```mermaid ````, `table-*` un tableau, `quote-*` une citation `>`.
-- **Conteneurs** : les colonnes (`<!-- layout-columns -->` … `<!-- /layout-columns -->`) et les cartes (`<!-- card: Titre -->` … `<!-- /card -->`) encadrent des blocs, au premier niveau du document ; leurs options se combinent par `|` dans leur seul commentaire d'ouverture.
+- **Conteneurs** : les colonnes (`<!-- layout-columns -->` … `<!-- /layout-columns -->`) et les cartes (`<!-- card: Titre | style: … | color: … -->` … `<!-- /card -->`) encadrent des blocs, au premier niveau du document ; leurs options se combinent par `|` dans leur seul commentaire d'ouverture.
 - **Dans une citation**, la directive porte aussi le préfixe `> ` et vise un bloc de la citation.
 - **Échec silencieux** : le Module ignore sans message une valeur hors catalogue, une directive séparée de son bloc par un autre bloc, ou un nom mal orthographié. Une directive est juste quand son nom et sa valeur figurent tels quels dans le catalogue.
 

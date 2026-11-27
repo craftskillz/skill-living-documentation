@@ -126,10 +126,10 @@ Sans `<!-- /layout-columns -->`, les blocs s'affichent l'un sous l'autre. Un rat
 
 ## Cartes
 
-Un cadre autour de Markdown libre, avec un titre, un style, une largeur et un alignement. Comme les colonnes, au premier niveau du document uniquement (pas dans une citation, une liste ou un `:::compare`) ; une carte peut contenir tous les blocs, leurs directives et même des colonnes, et se placer dans une colonne. Les cartes s'imbriquent : chaque `<!-- card … -->` est fermé par son propre `<!-- /card -->`.
+Un cadre autour de Markdown libre, avec un titre, un style, un fond, une largeur et un alignement. Comme les colonnes, au premier niveau du document uniquement (pas dans une citation, une liste ou un `:::compare`) ; une carte peut contenir tous les blocs, leurs directives et même des colonnes, et se placer dans une colonne. Les cartes s'imbriquent : chaque `<!-- card … -->` est fermé par son propre `<!-- /card -->`.
 
 ```md
-<!-- card: Recette du build | style: bristol | width: 1/2 | align: right -->
+<!-- card: Recette du build | style: bristol | color: sky | width: 1/2 | align: right -->
 
 1. `npm install`
 2. `npm run build`
@@ -143,6 +143,7 @@ L'ouverture s'écrit `card`, puis `:` et le titre s'il y en a un, puis les optio
 | --- | --- |
 | titre (en premier, après `card:`) | texte libre sur une ligne, sans `\|` ni `--` ; deux-points admis |
 | `style` | `plain` (défaut : un cadre sobre avec bandeau de titre), `bristol` (fiche bristol : papier crème, titre rouge, trous perforés en haut), `deck` (carte à jouer) |
+| `color` | le fond : `white`, `cream`, `lemon`, `peach`, `rose`, `lavender`, `sky`, `mint`, `sage`, `slate`, `navy`, `forest` (les deux derniers foncés) ; sans `color`, celui du style. Les couleurs du texte et du titre suivent le fond : ne pas en écrire d'autres |
 | `width` | `full` (défaut), `3/4`, `2/3`, `1/2`, `1/3`, `1/4`, comme les images |
 | `align` | `left` (défaut), `center`, `right` |
 

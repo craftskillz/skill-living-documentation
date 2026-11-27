@@ -31,6 +31,7 @@ VERTICAL_ALIGNS = ('top', 'center', 'bottom', 'stretch')
 TEXT_ALIGNS = ('left', 'center', 'right', 'justify')
 GAPS = ('sm', 'md', 'lg')
 CARD_STYLES = ('plain', 'bristol', 'deck')
+CARD_COLORS = ('white', 'cream', 'lemon', 'peach', 'rose', 'lavender', 'sky', 'mint', 'sage', 'slate', 'navy', 'forest')
 
 # Directive -> (bloc visé, valeurs admises ; None = drapeau sans valeur ; '*' = texte libre)
 DIRECTIVES = {
@@ -232,16 +233,16 @@ def check_container(report, lines, root):
 
 
 def check_card_options(report, number, comment):
-    """`card: Titre | style: … | width: … | align: …` : avec `:`, la première partie est le titre, deux-points compris."""
+    """`card: Titre | style: … | color: … | width: … | align: …` : avec `:`, la première partie est le titre, deux-points compris."""
     opening = re.match(r'^\s*card\s*(:?)(.*)$', comment, re.I | re.S)
     parts = opening[2].split('|')
     if opening[1] == ':':
         parts = parts[1:]
-    allowed = {'style': CARD_STYLES, 'width': WIDTHS, 'align': ALIGNS}
+    allowed = {'style': CARD_STYLES, 'color': CARD_COLORS, 'width': WIDTHS, 'align': ALIGNS}
     for part in filter(None, (each.strip() for each in parts)):
         pair = re.match(r'^([\w-]+)\s*:\s*(.+)$', part)
         if not pair or pair[1].lower() not in allowed:
-            report.add(number, 'erreur', f'Option de carte inconnue `{part}` : ignorée. Options : style, width, align.')
+            report.add(number, 'erreur', f'Option de carte inconnue `{part}` : ignorée. Options : style, color, width, align.')
             continue
         key, word = pair[1].lower(), pair[2].strip()
         if word.lower() not in allowed[key]:
