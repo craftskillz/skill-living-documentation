@@ -3,7 +3,7 @@
 
 Le Module ignore sans erreur une directive mal écrite : ce script rend visible ce
 que la vue de lecture laisserait tomber. Il lit les commentaires `<!-- ... -->`
-placés avant les blocs, les colonnes `layout-columns`, les blocs `:::compare`,
+placés avant les blocs, les colonnes `layout-columns`, les cartes `card`, les blocs `:::compare`,
 le HTML brut et les balises qui deviendraient des Tag markers.
 
 Sortie : `fichier:ligne: niveau: message`. Code de retour 1 si une erreur est
@@ -30,6 +30,7 @@ QUOTE_ALIASES = {'note': 'info', 'tip': 'success', 'caution': 'warning', 'danger
 VERTICAL_ALIGNS = ('top', 'center', 'bottom', 'stretch')
 TEXT_ALIGNS = ('left', 'center', 'right', 'justify')
 GAPS = ('sm', 'md', 'lg')
+CARD_STYLES = ('plain', 'bristol', 'deck')
 
 # Directive -> (bloc visé, valeurs admises ; None = drapeau sans valeur ; '*' = texte libre)
 DIRECTIVES = {
@@ -62,6 +63,8 @@ HTML_ELEMENTS = set((
     'tfoot th thead time title tr track u ul var video wbr acronym applet basefont big blink center dir font frame '
     'frameset marquee nobr noembed noframes plaintext strike tt xmp svg math').split())
 KEPT_HTML = {'details', 'summary', 'div', 'span', 'a'}
+# Un `<br>` nu (`<br/>`, `<br />`) est un saut de ligne ; avec des attributs, il est écarté.
+BARE_BR = re.compile(r'^<br\s*/?>$', re.I)
 
 COMMENT = re.compile(r'^<!--(.*?)-->$')
 DIRECTIVE = re.compile(r'^\s*(/?[a-z][a-z0-9-]*)\s*(?::\s*(.*?))?\s*$', re.I | re.S)
@@ -147,6 +150,7 @@ def check_container(report, lines, root):
     """`lines` : liste de (numéro, texte) d'un conteneur, préfixes de citation retirés."""
     pending = []          # directives en attente : (numéro, nom, bloc visé)
     layout = None         # (numéro, options) de la mise en colonnes ouverte
+    cards = []            # numéros des cartes ouvertes, la plus intérieure en dernier
     columns = 0
     at = 0
     while at < len(lines):
@@ -182,6 +186,22 @@ def check_container(report, lines, root):
                     report.add(directive[0], 'avertissement', f'`{directive[1]}` est suivie d\'un repère de colonnes, pas d\'un bloc : ignorée.')
                 pending = []
                 continue
+            card = re.match(r'^\s*(/card\s*$|card(?![\w-]))', comment, re.I)
+            if card:
+                if not root:
+                    report.add(number, 'erreur', 'Les cartes ne s\'ouvrent qu\'au premier niveau du document, hors citation, liste ou :::compare.')
+                elif card[1].strip().lower() == '/card':
+                    if not cards:
+                        report.add(number, 'avertissement', '`<!-- /card -->` sans ouverture : ignoré.')
+                    else:
+                        cards.pop()
+                else:
+                    cards.append(number)
+                    check_card_options(report, number, comment)
+                for directive in pending:
+                    report.add(directive[0], 'avertissement', f'`{directive[1]}` est suivie d\'un repère de carte, pas d\'un bloc : ignorée.')
+                pending = []
+                continue
             match = DIRECTIVE.match(comment)
             if not match:
                 continue
@@ -205,6 +225,25 @@ def check_container(report, lines, root):
         report.add(directive_line, 'erreur', f'`{name}` n\'est suivie d\'aucun bloc : ignorée.')
     if layout:
         report.add(layout[0], 'erreur', 'Colonnes jamais fermées par `<!-- /layout-columns -->` : les blocs s\'affichent l\'un sous l\'autre.')
+    for number in cards:
+        report.add(number, 'erreur', 'Carte jamais fermée par `<!-- /card -->` : ses blocs s\'affichent sans cadre.')
+
+
+def check_card_options(report, number, comment):
+    """`card: Titre | style: … | width: … | align: …` : avec `:`, la première partie est le titre, deux-points compris."""
+    opening = re.match(r'^\s*card\s*(:?)(.*)$', comment, re.I | re.S)
+    parts = opening[2].split('|')
+    if opening[1] == ':':
+        parts = parts[1:]
+    allowed = {'style': CARD_STYLES, 'width': WIDTHS, 'align': ALIGNS}
+    for part in filter(None, (each.strip() for each in parts)):
+        pair = re.match(r'^([\w-]+)\s*:\s*(.+)$', part)
+        if not pair or pair[1].lower() not in allowed:
+            report.add(number, 'erreur', f'Option de carte inconnue `{part}` : ignorée. Options : style, width, align.')
+            continue
+        key, word = pair[1].lower(), pair[2].strip()
+        if word.lower() not in allowed[key]:
+            report.add(number, 'erreur', f'`{key}: {word}` ignorée. Valeurs admises : {", ".join(allowed[key])}.')
 
 
 def check_layout_options(report, number, comment):
@@ -275,6 +314,8 @@ def check_inline(report, number, text):
     visible = re.sub(r'<!--.*?-->', '', visible)
     for match in HTML_TAG.finditer(visible):
         name = match[1].lower()
+        if name == 'br' and BARE_BR.match(match[0]):
+            continue
         if name in HTML_ELEMENTS and name not in KEPT_HTML:
             report.add(number, 'avertissement', f'HTML brut `<{name}>` écarté par le rendu : utiliser la syntaxe Markdown.')
         elif name == 'div' and not match[0].startswith('</') and 'border-left' not in match[0] and 'data-ld-kanban' not in match[0]:

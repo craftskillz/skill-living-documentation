@@ -82,7 +82,7 @@ Avant une citation `>` : la citation devient un encadré dès qu'une de ces dire
 
 ## Colonnes
 
-Le seul cas où un commentaire en encadre d'autres. Au premier niveau du document uniquement (pas dans une citation, une liste ou un `:::compare`). Chaque `<!-- col -->` ouvre une colonne ; une colonne peut contenir plusieurs blocs et leurs directives.
+Avec les cartes, l'un des deux cas où des commentaires en encadrent d'autres. Au premier niveau du document uniquement (pas dans une citation, une liste ou un `:::compare`). Chaque `<!-- col -->` ouvre une colonne ; une colonne peut contenir plusieurs blocs et leurs directives.
 
 ```md
 <!-- layout-columns: 2/1 | vertical-align: top | gap: lg -->
@@ -110,6 +110,30 @@ Options de l'ouverture, séparées par `|`, toutes facultatives :
 
 Sans `<!-- /layout-columns -->`, les blocs s'affichent l'un sous l'autre. Un ratio dont le nombre de parts diffère du nombre de colonnes donne des colonnes égales. Le formulaire propose de 2 à 4 colonnes ; jusqu'à 6 s'affichent.
 
+## Cartes
+
+Un cadre autour de Markdown libre, avec un titre, un style, une largeur et un alignement. Comme les colonnes, au premier niveau du document uniquement (pas dans une citation, une liste ou un `:::compare`) ; une carte peut contenir tous les blocs, leurs directives et même des colonnes, et se placer dans une colonne. Les cartes s'imbriquent : chaque `<!-- card … -->` est fermé par son propre `<!-- /card -->`.
+
+```md
+<!-- card: Recette du build | style: bristol | width: 1/2 | align: right -->
+
+1. `npm install`
+2. `npm run build`
+
+<!-- /card -->
+```
+
+L'ouverture s'écrit `card`, puis `:` et le titre s'il y en a un, puis les options séparées par `|`, toutes facultatives, dans cet ordre :
+
+| Option | Valeurs |
+| --- | --- |
+| titre (en premier, après `card:`) | texte libre sur une ligne, sans `\|` ni `--` ; deux-points admis |
+| `style` | `plain` (défaut : un cadre sobre avec bandeau de titre), `bristol` (fiche bristol : papier crème, titre rouge, trous perforés en haut), `deck` (carte à jouer) |
+| `width` | `full` (défaut), `3/4`, `2/3`, `1/2`, `1/3`, `1/4`, comme les images |
+| `align` | `left` (défaut), `center`, `right` |
+
+Sans titre : `<!-- card -->` ou `<!-- card | style: deck -->`. N'écrire que les options qui diffèrent du défaut. Une carte plus étroite que la page reste seule sur sa ligne : le texte ne l'entoure pas ; pour deux cartes côte à côte, les mettre dans des colonnes. Le titre n'entre ni dans la table des matières ni dans les sections : pour un titre de section, écrire un `##` hors de la carte. Sans `<!-- /card -->`, les blocs s'affichent sans cadre.
+
 ## Avant / après (`:::compare`)
 
 Montre une source Markdown à côté de son rendu. Les deux lignes `:::compare` et `:::` commencent en colonne 0 ; le contenu est rendu à part, ses directives s'y appliquent, celles d'avant le bloc ne le traversent pas.
@@ -131,6 +155,7 @@ Le rendu écarte tout HTML brut, sauf ces formes, celles qu'écrivent les formul
 | Section colorée | `<div style="background:#eff6ff;border-left:4px solid #3b82f6;color:#1e3a5f;padding:1rem 1.25rem;border-radius:0.375rem;margin:1rem 0;">`, une ligne vide, le contenu, une ligne vide, `</div>` |
 | Texte coloré | `<span style="color:#3b82f6;">texte</span>` |
 | Lien externe | `<a href="https://…" target="_blank">texte</a>` |
+| Saut de ligne | `<br>` (ou `<br/>`, `<br />`), sans attribut : la seule façon de passer à la ligne dans une cellule de tableau, dont chaque ligne tient sur une ligne du fichier |
 
 Une section colorée exige `border-left` ; seules ses trois couleurs (fond, bordure, texte) sont conservées. Teintes du Module (fond, bordure, texte) :
 

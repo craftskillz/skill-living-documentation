@@ -91,6 +91,36 @@ class Columns(unittest.TestCase):
         self.assertEqual(levels(self.LAYOUT.format('1/1').replace('A\n', 'A\n<!-- image-width: 1/2 -->\n')), ['avertissement'])
 
 
+class Cards(unittest.TestCase):
+    def test_valid_cards(self):
+        self.assertEqual(findings('<!-- card: Recette | style: bristol | width: 1/2 | align: right -->\n\nTexte.\n\n<!-- /card -->\n'), [])
+        self.assertEqual(findings('<!-- card -->\nTexte.\n<!-- /card -->\n'), [])
+        self.assertEqual(findings('<!-- card | style: deck -->\nTexte.\n<!-- /card -->\n'), [])
+        self.assertEqual(findings('<!-- card: Note : à lire -->\nTexte.\n<!-- /card -->\n'), [])
+
+    def test_cards_nest_and_go_in_and_around_columns(self):
+        self.assertEqual(findings('<!-- card: A -->\n<!-- card: B -->\nX\n<!-- /card -->\nY\n<!-- /card -->\n'), [])
+        self.assertEqual(findings('<!-- layout-columns -->\n<!-- col -->\n<!-- card: A -->\nA\n<!-- /card -->\n<!-- col -->\nB\n<!-- /layout-columns -->\n'), [])
+        self.assertEqual(findings('<!-- card: C -->\n<!-- layout-columns -->\n<!-- col -->\nA\n<!-- col -->\nB\n<!-- /layout-columns -->\n<!-- /card -->\n'), [])
+
+    def test_directives_apply_inside_a_card(self):
+        self.assertEqual(findings('<!-- card: T -->\n<!-- table-rounded -->\n| a |\n|---|\n<!-- /card -->\n'), [])
+
+    def test_invalid_options(self):
+        self.assertEqual(levels('<!-- card: T | style: neon -->\nX\n<!-- /card -->\n'), ['erreur'])
+        self.assertEqual(levels('<!-- card: T | width: 50% -->\nX\n<!-- /card -->\n'), ['erreur'])
+        self.assertEqual(levels('<!-- card: T | colour: red -->\nX\n<!-- /card -->\n'), ['erreur'])
+        self.assertEqual(findings('<!-- card: T | style: Deck -->\nX\n<!-- /card -->\n'), [])  # le Module lit les options en minuscules
+
+    def test_unclosed_stray_and_nested_in_a_quote(self):
+        self.assertEqual(levels('<!-- card: T -->\nX\n'), ['erreur'])
+        self.assertEqual(levels('X\n<!-- /card -->\n'), ['avertissement'])
+        self.assertIn('premier niveau', findings('> <!-- card: T -->\n> X\n> <!-- /card -->\n')[0][2])
+
+    def test_directive_before_a_card_mark_is_lost(self):
+        self.assertEqual(levels('<!-- image-width: 1/2 -->\n<!-- card: T -->\n![x](a.png)\n<!-- /card -->\n'), ['avertissement'])
+
+
 class HtmlAndMarkers(unittest.TestCase):
     def test_kept_html_shapes(self):
         text = ('<details>\n<summary>Plus</summary>\n\nCorps\n\n</details>\n\n'
@@ -98,8 +128,11 @@ class HtmlAndMarkers(unittest.TestCase):
                 'Un <span style="color:#3b82f6;">mot</span> et <a href="https://x.dev" target="_blank">lien</a>.\n')
         self.assertEqual(findings(text), [])
 
+    def test_a_bare_line_break_is_kept(self):
+        self.assertEqual(findings('| a |\n|---|\n| ligne 1<br>ligne 2 |\n\nUn<br/>deux<br />trois<BR>quatre\n'), [])
+
     def test_dropped_html(self):
-        self.assertEqual(levels('Ligne<br>suite\n'), ['avertissement'])
+        self.assertEqual(levels('Ligne<br class="x">suite\n'), ['avertissement'])
         self.assertEqual(levels('<div class="x">\n\nTexte\n\n</div>\n'), ['avertissement'])
 
     def test_lone_tags_become_markers_unless_closed(self):
@@ -118,7 +151,7 @@ class CatalogueAgreement(unittest.TestCase):
             self.assertIn(name, words)
             for value in allowed if isinstance(allowed, tuple) else ():
                 self.assertIn(value, words, f'{name}: {value}')
-        for value in checker.VERTICAL_ALIGNS + checker.TEXT_ALIGNS + checker.GAPS:
+        for value in checker.VERTICAL_ALIGNS + checker.TEXT_ALIGNS + checker.GAPS + checker.CARD_STYLES:
             self.assertIn(value, words)
 
     @unittest.skipUnless(os.environ.get('LIVING_DOCUMENTATION_SOURCE'),
@@ -132,7 +165,7 @@ class CatalogueAgreement(unittest.TestCase):
             return tuple(re.findall(r'"([^"]+)"', match[1]))
 
         for name in ('WIDTHS', 'ALIGNS', 'TABLE_DENSITIES', 'TABLE_FILLS', 'TABLE_BORDERS', 'TABLE_COLORS',
-                     'VERTICAL_ALIGNS', 'TEXT_ALIGNS', 'GAPS'):
+                     'VERTICAL_ALIGNS', 'TEXT_ALIGNS', 'GAPS', 'CARD_STYLES'):
             with self.subTest(constant=name):
                 self.assertEqual(constant(name), getattr(checker, name))
         aliases = dict(re.findall(r'(\w+): "(\w+)"', re.search(r'CALLOUT_ALIASES[^{]*\{([^}]*)\}', source)[1]))

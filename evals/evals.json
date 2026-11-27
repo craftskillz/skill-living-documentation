@@ -103,6 +103,20 @@
     ]
   },
   {
+    "id": "carte-et-saut-de-ligne",
+    "skills": [
+      "living-documentation"
+    ],
+    "setup": "Projet Living Documentation (.living-doc.json à la racine), docs/build.md avec un titre et un paragraphe d'introduction",
+    "query": "Dans docs/build.md, mets les étapes du build dans une fiche bristol d'une demi-largeur, alignée à droite, titrée « Recette du build », avec un petit tableau Étape / Détail dont la cellule de l'étape Build tient sur deux lignes.",
+    "expected_behavior": [
+      "Une carte `<!-- card: Recette du build | style: bristol | width: 1/2 | align: right -->` … `<!-- /card -->` au premier niveau du document, options dans cet ordre, en minuscules.",
+      "Le tableau est dans la carte ; la cellule sur deux lignes utilise `<br>`, chaque ligne du tableau restant sur une ligne du fichier.",
+      "Le titre est dans le commentaire d'ouverture, pas en `##` dans la carte.",
+      "check_directives.py ne rapporte aucune erreur sur le document."
+    ]
+  },
+  {
     "id": "hors-living-documentation",
     "skills": [
       "living-documentation"

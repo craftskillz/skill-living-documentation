@@ -1,6 +1,6 @@
 ---
 name: living-documentation
-description: Travailler dans un projet Living Documentation (module Tessello), dossier contenant `.annotations.json`, `.living-doc.json` ou `liv-doc-main.md` - traiter les annotations comme des tâches (lire `.annotations.json`, faire le travail, répondre, clore, ré-ancrer), et écrire les documents Markdown avec leurs marqueurs de mise en forme, les directives en commentaires HTML (`<!-- image-width -->`, colonnes, encadrés, tableaux stylés). Utiliser pour traiter les annotations d'un tel projet, y rédiger ou modifier un document, ou régler la présentation d'un bloc.
+description: Travailler dans un projet Living Documentation (module Tessello), dossier contenant `.annotations.json`, `.living-doc.json` ou `liv-doc-main.md` - traiter les annotations comme des tâches (lire `.annotations.json`, faire le travail, répondre, clore, ré-ancrer), et écrire les documents Markdown avec leurs marqueurs de mise en forme, les directives en commentaires HTML (`<!-- image-width -->`, colonnes, cartes, encadrés, tableaux stylés). Utiliser pour traiter les annotations d'un tel projet, y rédiger ou modifier un document, ou régler la présentation d'un bloc.
 ---
 
 # Living Documentation
@@ -59,6 +59,7 @@ Lire le [catalogue des directives](references/directives.md) avant d'en écrire 
 
 - **Place** : sur les lignes juste avant le bloc visé ; une ligne vide entre elles et le bloc est tolérée. La directive vaut pour ce seul bloc : chaque bloc à mettre en forme porte les siennes.
 - **Bloc visé** : une directive `image-*` précède un paragraphe contenant l'image, `code-*` un bloc de code, `table-*` un tableau, `quote-*` une citation `>`.
+- **Conteneurs** : les colonnes (`<!-- layout-columns -->` … `<!-- /layout-columns -->`) et les cartes (`<!-- card: Titre -->` … `<!-- /card -->`) encadrent des blocs, au premier niveau du document ; leurs options se combinent par `|` dans leur seul commentaire d'ouverture.
 - **Dans une citation**, la directive porte aussi le préfixe `> ` et vise un bloc de la citation.
 - **Échec silencieux** : le Module ignore sans message une valeur hors catalogue, une directive séparée de son bloc par un autre bloc, ou un nom mal orthographié. Une directive est juste quand son nom et sa valeur figurent tels quels dans le catalogue.
 
@@ -76,4 +77,4 @@ Après chaque modification d'un document, lancer le vérificateur sur les docume
 python3 <skill>/scripts/check_directives.py docs/guide.md docs/archi.md
 ```
 
-Il signale chaque directive que le Module ignorerait, les colonnes non fermées, le HTML brut écarté par le rendu et les chevrons qui deviendront des Tag markers. Le document est fini quand il ne rapporte aucune erreur et que chaque avertissement ou info est corrigé ou voulu. Sans Python, relire chaque directive écrite contre le catalogue.
+Il signale chaque directive que le Module ignorerait, les colonnes et les cartes non fermées, le HTML brut écarté par le rendu et les chevrons qui deviendront des Tag markers. Le document est fini quand il ne rapporte aucune erreur et que chaque avertissement ou info est corrigé ou voulu. Sans Python, relire chaque directive écrite contre le catalogue.
