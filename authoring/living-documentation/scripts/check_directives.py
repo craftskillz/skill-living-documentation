@@ -40,6 +40,7 @@ DIRECTIVES = {
     'table-border': ('table', TABLE_BORDERS),
     'table-rounded': ('table', None),
     'table-color': ('table', TABLE_COLORS),
+    'table-checkboxes': ('table', None),
     'image-width': ('image', WIDTHS),
     'image-align': ('image', ALIGNS),
     'code-width': ('code', WIDTHS),
@@ -130,7 +131,7 @@ def check_value(report, number, name, value):
     """Valide une directive de bloc ; renvoie le bloc visé, ou None si elle sera ignorée."""
     target, allowed = DIRECTIVES[name]
     if allowed is None:
-        if value is not None and name == 'table-rounded':
+        if value is not None and name in ('table-rounded', 'table-checkboxes'):
             report.add(number, 'erreur', f'`{name}` s\'écrit sans valeur : `<!-- {name} -->`.')
             return None
         return target

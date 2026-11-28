@@ -65,6 +65,11 @@ class SilentFailures(unittest.TestCase):
     def test_misspelled_name_and_flag_with_value(self):
         self.assertEqual(levels('<!-- image-size: 1/2 -->\n![x](a.png)\n'), ['erreur'])
         self.assertEqual(levels('<!-- table-rounded: yes -->\n| a |\n|---|\n'), ['erreur'])
+        self.assertEqual(levels('<!-- table-checkboxes: yes -->\n| | a |\n|---|---|\n'), ['erreur'])
+
+    def test_table_checkboxes(self):
+        self.assertEqual(findings('<!-- table-checkboxes -->\n|     | a |\n|---|---|\n| [x] | 1 |\n'), [])
+        self.assertEqual(levels('<!-- table-checkboxes -->\nTexte.\n'), ['erreur'])
 
     def test_mermaid_size_before_a_diagram_only(self):
         self.assertEqual(findings('<!-- mermaid-width: 1/2 -->\n<!-- mermaid-align: center -->\n```mermaid\ngraph TD\n```\n'), [])

@@ -63,6 +63,7 @@ Avant le tableau. Chaque propriété sur sa ligne, seulement quand elle est voul
 | `table-border` | `bordered`, `soft-bordered`, `borderless` | Bordures, bordures adoucies, aucune. |
 | `table-rounded` | (aucune : drapeau) | Cadre extérieur arrondi, avec ou sans bordures. |
 | `table-color` | `info`, `success`, `warning`, `danger`, `note` | Teinte du tableau. |
+| `table-checkboxes` | (aucune : drapeau) | Une case à cocher par ligne, tirée de la première colonne. |
 
 ```md
 <!-- table-style: compact -->
@@ -73,6 +74,16 @@ Avant le tableau. Chaque propriété sur sa ligne, seulement quand elle est voul
 | Étape | Durée |
 | --- | --- |
 | Build | 2 min |
+```
+
+Avec `table-checkboxes`, la première colonne porte les cases : en-tête vide, puis `[ ]` ou `[x]` dans chaque ligne. Le lecteur coche et décoche en cliquant, ce qui réécrit la cellule ; une ligne cochée est hachurée et estompée. Une première cellule vide vaut une case décochée ; tout autre texte s'affiche tel quel, sans case. Pour cocher une ligne, écrire `[x]` dans sa première cellule ; ne pas déplacer la colonne.
+
+```md
+<!-- table-checkboxes -->
+|     | Tâche | Qui   |
+| --- | ----- | ----- |
+| [x] | Spec  | Alice |
+| [ ] | Tests | Bob   |
 ```
 
 Les anciens documents écrivent `table-style: striped`, `full`, `bordered`, `soft-bordered` ou `borderless` : toujours lus (`full` ajoute alors l'arrondi). Pour un nouveau tableau, écrire `table-fill` ou `table-border`.
