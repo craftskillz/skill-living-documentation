@@ -59,7 +59,7 @@ Avant le tableau. Chaque propriété sur sa ligne, seulement quand elle est voul
 | Directive | Valeurs | Effet |
 | --- | --- | --- |
 | `table-style` | `compact`, `intermediate` | Densité ; sans directive, densité par défaut. |
-| `table-fill` | `striped`, `full` | Lignes alternées, ou fond plein. |
+| `table-fill` | `striped`, `full`, `header` | Lignes alternées, fond plein, ou ligne d'en-tête seule colorée. |
 | `table-border` | `bordered`, `soft-bordered`, `borderless` | Bordures, bordures adoucies, aucune. |
 | `table-rounded` | (aucune : drapeau) | Cadre extérieur arrondi, avec ou sans bordures. |
 | `table-color` | `info`, `success`, `warning`, `danger`, `note` | Teinte du tableau. |
@@ -94,15 +94,25 @@ Avant une citation `>` : la citation devient un encadré dès qu'une de ces dire
 
 | Directive | Valeurs |
 | --- | --- |
-| `quote-type` | `info`, `success`, `warning`, `error` ; alias `note` (info), `tip` (success), `caution` (warning), `danger` (error) |
+| `quote-type` | `neutral` (gris), `info`, `success`, `warning`, `error` ; alias `note` (info), `tip` (success), `caution` (warning), `danger` (error) |
 | `quote-title` | texte libre sur une ligne ; affiché en en-tête |
 | `quote-icon` | (aucune : drapeau) ; icône du type, dans l'en-tête s'il y a un titre, sinon en début de texte |
+| `quote-rounded` | (aucune : drapeau) ; cadre fin arrondi, dans la teinte du type, à la place de la bande de gauche |
 
 ```md
 <!-- quote-type: warning -->
 <!-- quote-title: Avant de migrer -->
 <!-- quote-icon -->
 > Sauvegarder la base : la migration n'est pas réversible.
+```
+
+Un encadré gris au cadre arrondi, par exemple pour des notes de présentation :
+
+```md
+<!-- quote-type: neutral -->
+<!-- quote-title: Explications pour le présentateur -->
+<!-- quote-rounded -->
+> Le message clé de la slide.
 ```
 
 ## Colonnes

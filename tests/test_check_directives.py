@@ -71,6 +71,15 @@ class SilentFailures(unittest.TestCase):
         self.assertEqual(findings('<!-- table-checkboxes -->\n|     | a |\n|---|---|\n| [x] | 1 |\n'), [])
         self.assertEqual(levels('<!-- table-checkboxes -->\nTexte.\n'), ['erreur'])
 
+    def test_neutral_rounded_callout(self):
+        self.assertEqual(findings('<!-- quote-type: neutral -->\n<!-- quote-rounded -->\n> x\n'), [])
+        self.assertEqual(levels('<!-- quote-rounded: yes -->\n> x\n'), ['erreur'])
+        self.assertEqual(levels('<!-- quote-rounded -->\nTexte.\n'), ['erreur'])
+
+    def test_header_fill_is_a_table_fill_only(self):
+        self.assertEqual(findings('<!-- table-fill: header -->\n| a |\n|---|\n'), [])
+        self.assertEqual(levels('<!-- table-style: header -->\n| a |\n|---|\n'), ['erreur'])
+
     def test_mermaid_size_before_a_diagram_only(self):
         self.assertEqual(findings('<!-- mermaid-width: 1/2 -->\n<!-- mermaid-align: center -->\n```mermaid\ngraph TD\n```\n'), [])
         self.assertEqual(findings('<!-- code-width: 1/2 -->\n```mermaid\ngraph TD\n```\n'), [])

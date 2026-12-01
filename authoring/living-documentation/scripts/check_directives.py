@@ -22,10 +22,11 @@ from pathlib import Path
 WIDTHS = ('full', '3/4', '2/3', '1/2', '1/3', '1/4')
 ALIGNS = ('left', 'center', 'right')
 TABLE_DENSITIES = ('compact', 'intermediate')
-TABLE_FILLS = ('striped', 'full')
+TABLE_FILLS = ('striped', 'full', 'header')
+LEGACY_FILLS = ('striped', 'full')  # aussi lus dans table-style (anciens documents) ; header est seulement un table-fill
 TABLE_BORDERS = ('bordered', 'soft-bordered', 'borderless')
 TABLE_COLORS = ('info', 'success', 'warning', 'danger', 'note')
-QUOTE_TYPES = ('info', 'success', 'warning', 'error')
+QUOTE_TYPES = ('neutral', 'info', 'success', 'warning', 'error')
 QUOTE_ALIASES = {'note': 'info', 'tip': 'success', 'caution': 'warning', 'danger': 'error'}
 VERTICAL_ALIGNS = ('top', 'center', 'bottom', 'stretch')
 TEXT_ALIGNS = ('left', 'center', 'right', 'justify')
@@ -35,7 +36,7 @@ CARD_COLORS = ('white', 'cream', 'lemon', 'peach', 'rose', 'lavender', 'sky', 'm
 
 # Directive -> (bloc visé, valeurs admises ; None = drapeau sans valeur ; '*' = texte libre)
 DIRECTIVES = {
-    'table-style': ('table', TABLE_DENSITIES + TABLE_FILLS + TABLE_BORDERS),
+    'table-style': ('table', TABLE_DENSITIES + LEGACY_FILLS + TABLE_BORDERS),
     'table-fill': ('table', TABLE_FILLS),
     'table-border': ('table', TABLE_BORDERS),
     'table-rounded': ('table', None),
@@ -50,6 +51,7 @@ DIRECTIVES = {
     'quote-type': ('quote', QUOTE_TYPES + tuple(QUOTE_ALIASES)),
     'quote-title': ('quote', '*'),
     'quote-icon': ('quote', None),
+    'quote-rounded': ('quote', None),
 }
 FAMILIES = ('table-', 'image-', 'code-', 'quote-', 'mermaid-')
 BLOCK_NAMES = {'table': 'un tableau', 'image': 'une image', 'code': 'un bloc de code', 'mermaid': 'un diagramme Mermaid',
@@ -131,7 +133,7 @@ def check_value(report, number, name, value):
     """Valide une directive de bloc ; renvoie le bloc visé, ou None si elle sera ignorée."""
     target, allowed = DIRECTIVES[name]
     if allowed is None:
-        if value is not None and name in ('table-rounded', 'table-checkboxes'):
+        if value is not None and name in ('table-rounded', 'table-checkboxes', 'quote-rounded'):  # quote-icon prend toute valeur
             report.add(number, 'erreur', f'`{name}` s\'écrit sans valeur : `<!-- {name} -->`.')
             return None
         return target
