@@ -140,8 +140,12 @@ Options de l'ouverture, séparées par `|`, toutes facultatives :
 | --- | --- |
 | ratio (en premier, sans nom) | fractions `2/1`, `1/2/1`… une par colonne ; ou un nombre seul, le nombre de colonnes égales |
 | `vertical-align` | `top`, `center` (défaut), `bottom`, `stretch` |
-| `text-align` | `left`, `center`, `right`, `justify` |
+| `horizontal-align` | `left` (défaut), `center`, `right`, `stretch` |
 | `gap` | `sm`, `md` (défaut), `lg` |
+| `border` | `soft`, `normal` ; sans elle, pas de cadre (défaut) |
+| `rounded` (sans valeur) | arrondit les coins du cadre ; n'a d'effet qu'avec `border` |
+
+`horizontal-align` place tout le contenu des colonnes, pas seulement le texte : avec `center` ou `right`, le texte et les images se déplacent, et les autres blocs (encadré, carte, tableau, diagramme) se réduisent à leur contenu pour se déplacer aussi ; un bloc qui a sa propre largeur ou son propre alignement les garde. `stretch` élargit blocs et images à toute la colonne. `border` encadre chaque colonne d'un trait gris, plus clair avec `soft`, et lui donne une marge intérieure. L'ancienne option `text-align` est encore lue (`left`, `center`, `right`) mais ne s'écrit plus.
 
 Sans `<!-- /layout-columns -->`, les blocs s'affichent l'un sous l'autre. Un ratio dont le nombre de parts diffère du nombre de colonnes donne des colonnes égales. Le formulaire propose de 2 à 4 colonnes ; jusqu'à 6 s'affichent.
 

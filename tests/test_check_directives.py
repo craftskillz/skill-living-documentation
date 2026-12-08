@@ -95,7 +95,15 @@ class Columns(unittest.TestCase):
     LAYOUT = '<!-- layout-columns: {} -->\n<!-- col -->\nA\n<!-- col -->\nB\n<!-- /layout-columns -->\n'
 
     def test_valid_layout_even_without_blank_lines(self):
-        self.assertEqual(findings(self.LAYOUT.format('1/2 | gap: lg | text-align: justify')), [])
+        self.assertEqual(findings(self.LAYOUT.format('1/2 | gap: lg | horizontal-align: stretch')), [])
+
+    def test_border_and_rounded(self):
+        self.assertEqual(findings(self.LAYOUT.format('border: normal | rounded')), [])
+        self.assertEqual(levels(self.LAYOUT.format('rounded')), ['avertissement'])
+        self.assertEqual(levels(self.LAYOUT.format('border: thick')), ['erreur'])
+
+    def test_former_text_align_is_a_warning(self):
+        self.assertEqual(levels(self.LAYOUT.format('text-align: center')), ['avertissement'])
 
     def test_invalid_option_and_ratio_mismatch(self):
         self.assertEqual(levels(self.LAYOUT.format('2/1/1 | gap: xl')), ['avertissement', 'erreur'])
@@ -170,7 +178,7 @@ class CatalogueAgreement(unittest.TestCase):
             self.assertIn(name, words)
             for value in allowed if isinstance(allowed, tuple) else ():
                 self.assertIn(value, words, f'{name}: {value}')
-        for value in checker.VERTICAL_ALIGNS + checker.TEXT_ALIGNS + checker.GAPS + checker.CARD_STYLES + checker.CARD_COLORS:
+        for value in checker.VERTICAL_ALIGNS + checker.HORIZONTAL_ALIGNS + checker.GAPS + checker.COLUMN_BORDERS + checker.CARD_STYLES + checker.CARD_COLORS:
             self.assertIn(value, words)
 
     @unittest.skipUnless(os.environ.get('LIVING_DOCUMENTATION_SOURCE'),
@@ -184,7 +192,7 @@ class CatalogueAgreement(unittest.TestCase):
             return tuple(re.findall(r'"([^"]+)"', match[1]))
 
         for name in ('WIDTHS', 'ALIGNS', 'TABLE_DENSITIES', 'TABLE_FILLS', 'TABLE_BORDERS', 'TABLE_COLORS',
-                     'VERTICAL_ALIGNS', 'TEXT_ALIGNS', 'GAPS', 'CARD_STYLES', 'CARD_COLORS'):
+                     'VERTICAL_ALIGNS', 'HORIZONTAL_ALIGNS', 'GAPS', 'COLUMN_BORDERS', 'CARD_STYLES', 'CARD_COLORS'):
             with self.subTest(constant=name):
                 self.assertEqual(constant(name), getattr(checker, name))
         aliases = dict(re.findall(r'(\w+): "(\w+)"', re.search(r'CALLOUT_ALIASES[^{]*\{([^}]*)\}', source)[1]))

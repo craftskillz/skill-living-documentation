@@ -29,8 +29,9 @@ TABLE_COLORS = ('info', 'success', 'warning', 'danger', 'note')
 QUOTE_TYPES = ('neutral', 'info', 'success', 'warning', 'error')
 QUOTE_ALIASES = {'note': 'info', 'tip': 'success', 'caution': 'warning', 'danger': 'error'}
 VERTICAL_ALIGNS = ('top', 'center', 'bottom', 'stretch')
-TEXT_ALIGNS = ('left', 'center', 'right', 'justify')
+HORIZONTAL_ALIGNS = ('left', 'center', 'right', 'stretch')
 GAPS = ('sm', 'md', 'lg')
+COLUMN_BORDERS = ('soft', 'normal')
 CARD_STYLES = ('plain', 'bristol', 'deck')
 CARD_COLORS = ('white', 'cream', 'lemon', 'peach', 'rose', 'lavender', 'sky', 'mint', 'sage', 'slate', 'navy', 'forest')
 
@@ -254,15 +255,21 @@ def check_card_options(report, number, comment):
 
 def check_layout_options(report, number, comment):
     body = re.sub(r'^\s*layout-columns\s*:?\s*', '', comment, flags=re.I)
-    allowed = {'vertical-align': VERTICAL_ALIGNS, 'text-align': TEXT_ALIGNS, 'gap': GAPS}
+    allowed = {'vertical-align': VERTICAL_ALIGNS, 'horizontal-align': HORIZONTAL_ALIGNS, 'gap': GAPS, 'border': COLUMN_BORDERS}
     for part in filter(None, (each.strip() for each in body.split('|'))):
         pair = re.match(r'^([\w-]+)\s*:\s*(.+)$', part)
-        if pair and pair[1].lower() in allowed:
+        if pair and pair[1].lower() == 'text-align':
+            report.add(number, 'avertissement', f'`{part}` est l\'ancienne forme : écrire `horizontal-align` ({", ".join(HORIZONTAL_ALIGNS)}) ; `justify` est ignoré.')
+        elif pair and pair[1].lower() in allowed:
             if pair[2].strip().lower() not in allowed[pair[1].lower()]:
                 report.add(number, 'erreur', f'`{part}` ignorée. Valeurs admises : {", ".join(allowed[pair[1].lower()])}.')
         elif pair and pair[1].lower() == 'ratio':
             continue
         elif not pair and re.match(r'^\d+(\s*/\s*\d+)*$', part):
+            continue
+        elif not pair and part.lower() == 'rounded':
+            if not re.search(r'(^|\|)\s*border\s*:\s*(soft|normal)\s*($|\|)', body, flags=re.I):
+                report.add(number, 'avertissement', '`rounded` sans `border: soft` ou `border: normal` : sans cadre, rien ne s\'arrondit.')
             continue
         else:
             report.add(number, 'erreur', f'Option de colonnes inconnue `{part}` : ignorée.')
