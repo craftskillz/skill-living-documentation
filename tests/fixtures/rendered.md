@@ -30,5 +30,5 @@ graph TD
 
 ![Image](img.png)
 
-Texte avec <add-footnote cite la source> et <span style="color:#3b82f6;">couleur</span>.
+Texte avec <# add footnote cite la source #>, <# todo #>, <old-tag> et <span style="color:#3b82f6;">couleur</span>.
 

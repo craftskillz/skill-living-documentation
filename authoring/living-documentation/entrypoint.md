@@ -65,10 +65,6 @@ Lire le [catalogue des directives](references/directives.md) avant d'en écrire 
 
 Une directive écrite dans un bloc de code reste du texte : c'est ainsi qu'on en montre un exemple.
 
-## Chevrons dans le texte
-
-Une balise ouvrante isolée dont le nom n'est pas un élément HTML et qui n'est fermée nulle part dans le document (`<add-footnote>`, `<T>`) s'affiche comme un **Tag marker**, une pastille jaune : l'ancienne façon de laisser une consigne, remplacée par les annotations. Écrire en code inline tout chevron destiné au lecteur (`` `List<T>` ``). Les Tag markers déjà présents restent en place, sauf demande de les traiter.
-
 ## Vérifier
 
 Après chaque modification d'un document, lancer le vérificateur sur les documents touchés :
@@ -77,4 +73,4 @@ Après chaque modification d'un document, lancer le vérificateur sur les docume
 python3 <skill>/scripts/check_directives.py docs/guide.md docs/archi.md
 ```
 
-Il signale chaque directive que le Module ignorerait, les colonnes et les cartes non fermées, le HTML brut écarté par le rendu et les chevrons qui deviendront des Tag markers. Le document est fini quand il ne rapporte aucune erreur et que chaque avertissement ou info est corrigé ou voulu. Sans Python, relire chaque directive écrite contre le catalogue.
+Il signale chaque directive que le Module ignorerait, les colonnes et les cartes non fermées, et le HTML brut écarté par le rendu, dont un chevron écrit hors du code (`List<T>` s'afficherait `List` : l'écrire `` `List<T>` ``). Le document est fini quand il ne rapporte aucune erreur et que chaque avertissement ou info est corrigé ou voulu. Sans Python, relire chaque directive écrite contre le catalogue.

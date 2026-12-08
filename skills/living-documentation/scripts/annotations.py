@@ -132,10 +132,29 @@ INLINE = [
     (re.compile(r'(\*\*|__|~~)(.+?)\1'), r'\2'),                     # gras, barré
     (re.compile(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])'), r'\1'),
     (re.compile(r'(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?![\w_])'), r'\1'),
-    (re.compile(r'<([A-Za-z][A-Za-z0-9-]*)(?:[ \t]+[^<>=\n]*?)?[ \t]*>(?![^<]*</\1>)'), r'\1'),  # Tag marker : son nom
     (re.compile(r'</?[A-Za-z][^>]*>'), ''),                          # autre HTML : ses balises
     (re.compile(r'\\([\\`*_{}\[\]()#+\-.!|>~])'), r'\1'),            # échappements
 ]
+
+
+MARKER = re.compile(r'(?<!\\)<#([^\n]*?)#>')
+SPAN_OF_CODE = re.compile(r'(`+)[^`]*?\1')
+
+
+def pill_label(text):
+    """Le libellé d'une pastille `<# … #>` du Module (src/lib/tagMarkers.ts, pillLabel) : 20 caractères au plus."""
+    return f'{text[:19].rstrip()}…' if len(text) > 20 else text
+
+
+def pills(line):
+    """La ligne avec chaque `<# texte #>` hors code remplacé par le libellé que le Module affiche à sa place."""
+    def outside(segment):
+        return MARKER.sub(lambda m: pill_label(m[1].strip()) if m[1].strip() else m[0], segment)
+    pieces, last = [], 0
+    for code in SPAN_OF_CODE.finditer(line):
+        pieces += [outside(line[last:code.start()]), code[0]]
+        last = code.end()
+    return ''.join(pieces) + outside(line[last:])
 
 
 def rendered_text(markdown):
@@ -164,6 +183,7 @@ def rendered_text(markdown):
         stripped = re.sub(r'^\s*\[\^[^\]]+\]:\s*', '', stripped)
         if stripped.strip().startswith('|'):
             stripped = '\n'.join(cell.strip() for cell in re.split(r'(?<!\\)\|', stripped.strip().strip('|')))
+        stripped = pills(stripped)
         for pattern, replacement in INLINE:
             stripped = pattern.sub(replacement, stripped)
         lines.append(stripped)

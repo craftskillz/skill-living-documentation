@@ -3,8 +3,8 @@
 
 Le Module ignore sans erreur une directive mal écrite : ce script rend visible ce
 que la vue de lecture laisserait tomber. Il lit les commentaires `<!-- ... -->`
-placés avant les blocs, les colonnes `layout-columns`, les cartes `card`, les blocs `:::compare`,
-le HTML brut et les balises qui deviendraient des Tag markers.
+placés avant les blocs, les colonnes `layout-columns`, les cartes `card`, les blocs `:::compare`
+et le HTML brut, que le rendu écarte.
 
 Sortie : `fichier:ligne: niveau: message`. Code de retour 1 si une erreur est
 trouvée ; les avertissements et les infos n'échouent pas.
@@ -60,7 +60,7 @@ BLOCK_NAMES = {'table': 'un tableau', 'image': 'une image', 'code': 'un bloc de 
                'heading': 'un titre', 'compare': 'un bloc :::compare', 'html': 'du HTML',
                'columns': 'une mise en colonnes', 'other': 'un autre bloc', 'end': 'la fin du conteneur'}
 
-# Éléments HTML standard (src/lib/tagMarkers.ts) : une balise de ce nom n'est jamais un Tag marker.
+# Éléments HTML standard : une balise d'un autre nom (`<T>`, `<add-footnote>`) est un chevron mal écrit plutôt que du HTML.
 HTML_ELEMENTS = set((
     'a abbr address area article aside audio b base bdi bdo blockquote body br button canvas caption cite code col '
     'colgroup data datalist dd del details dfn dialog div dl dt em embed fieldset figcaption figure footer form h1 h2 '
@@ -76,8 +76,9 @@ BARE_BR = re.compile(r'^<br\s*/?>$', re.I)
 COMMENT = re.compile(r'^<!--(.*?)-->$')
 DIRECTIVE = re.compile(r'^\s*(/?[a-z][a-z0-9-]*)\s*(?::\s*(.*?))?\s*$', re.I | re.S)
 FENCE = re.compile(r'^(`{3,}|~{3,})')
-TAG = re.compile(r'<([A-Za-z][A-Za-z0-9-]*)(?:[ \t]+([^<>=\n]*?))?[ \t]*>')
-HTML_TAG = re.compile(r'</?([A-Za-z][A-Za-z0-9]*)\b[^>]*>')
+HTML_TAG = re.compile(r'</?([A-Za-z][A-Za-z0-9-]*)\b[^>]*>')
+# Un lien automatique (`<https://…>`, `<mailto:…>`) ou une adresse entre chevrons n'est pas du HTML.
+AUTOLINK = re.compile(r'^<[A-Za-z][A-Za-z0-9+.-]*:|^<[^\s<>@]+@[^\s<>@]+>$')
 INLINE_CODE = re.compile(r'(`+)(?:(?!\1).)+?\1')
 TABLE_DELIMITER = re.compile(r'^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$')
 LIST_ITEM = re.compile(r'^(?:[-*+]|\d+[.)])\s')
@@ -327,19 +328,20 @@ def check_inline(report, number, text):
     visible = re.sub(r'<!--.*?-->', '', visible)
     for match in HTML_TAG.finditer(visible):
         name = match[1].lower()
-        if name == 'br' and BARE_BR.match(match[0]):
+        if AUTOLINK.match(match[0]) or (name == 'br' and BARE_BR.match(match[0])):
             continue
-        if name in HTML_ELEMENTS and name not in KEPT_HTML:
+        if name not in HTML_ELEMENTS:
+            if not match[0].startswith('</'):
+                report.add(number, 'avertissement', f'`{match[0]}` est lu comme du HTML brut et écarté par le rendu : '
+                                                    'pour afficher des chevrons, écrire le passage en code inline.')
+        elif name not in KEPT_HTML:
             report.add(number, 'avertissement', f'HTML brut `<{name}>` écarté par le rendu : utiliser la syntaxe Markdown.')
         elif name == 'div' and not match[0].startswith('</') and 'border-left' not in match[0] and 'data-ld-kanban' not in match[0]:
             report.add(number, 'avertissement', '`<div>` sans `border-left` ni `data-ld-kanban` : écarté par le rendu.')
-    report.markers.extend((number, match[0], match[1]) for match in TAG.finditer(visible)
-                          if match[1].lower() not in HTML_ELEMENTS)
 
 
 def check_text(text, path='document.md'):
     report = Report(path)
-    report.markers = []
     body = text
     offset = 0
     if text.startswith('---\n'):
@@ -349,10 +351,6 @@ def check_text(text, path='document.md'):
             body = text[end + 4:].split('\n', 1)[1] if '\n' in text[end + 4:] else ''
     lines = list(enumerate(body.split('\n'), start=offset + 1))
     check_container(report, lines, root=True)
-    for number, tag, name in report.markers:
-        if not re.search(rf'</{re.escape(name)}\s*>', text, re.I):
-            report.add(number, 'info', f'`{tag}` s\'affichera comme un Tag marker (pastille jaune, consigne pour un LLM). '
-                                       'Pour montrer des chevrons, écrire le passage en code inline.')
     return report
 
 

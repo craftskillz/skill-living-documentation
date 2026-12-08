@@ -148,7 +148,7 @@ class Cards(unittest.TestCase):
         self.assertEqual(levels('<!-- image-width: 1/2 -->\n<!-- card: T -->\n![x](a.png)\n<!-- /card -->\n'), ['avertissement'])
 
 
-class HtmlAndMarkers(unittest.TestCase):
+class Html(unittest.TestCase):
     def test_kept_html_shapes(self):
         text = ('<details>\n<summary>Plus</summary>\n\nCorps\n\n</details>\n\n'
                 '<div style="background:#eff6ff;border-left:4px solid #3b82f6;color:#1e3a5f;">\n\nTexte\n\n</div>\n\n'
@@ -162,9 +162,10 @@ class HtmlAndMarkers(unittest.TestCase):
         self.assertEqual(levels('Ligne<br class="x">suite\n'), ['avertissement'])
         self.assertEqual(levels('<div class="x">\n\nTexte\n\n</div>\n'), ['avertissement'])
 
-    def test_lone_tags_become_markers_unless_closed(self):
-        self.assertEqual(levels('Une `List` de <T> et <add-footnote cite la source>.\n'), ['info', 'info'])
-        self.assertEqual(findings('<custom>x</custom>\n'), [])
+    def test_chevrons_outside_code_are_dropped_html(self):
+        self.assertEqual(levels('Une List<T> et <add-footnote cite la source>.\n'), ['avertissement', 'avertissement'])
+        self.assertEqual(levels('<custom>x</custom>\n'), ['avertissement'])
+        self.assertEqual(findings('Une `List<T>`, un lien <https://x.dev>, une adresse <a@b.fr> et <# une directive #>.\n'), [])
 
 
 class CatalogueAgreement(unittest.TestCase):

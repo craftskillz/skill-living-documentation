@@ -221,9 +221,10 @@ class RenderedText(unittest.TestCase):
     def test_markdown_syntax_comments_and_mermaid_are_left_out(self):
         markdown = ('---\ntitle: x\n---\n# Titre **gras**\n\n<!-- quote-type: tip -->\n> Lire la *doc* et [le guide](g.md).\n\n'
                     '- [x] Fait\n\n| A | `B` |\n|---|---|\n| 1 | 2 |\n\n```mermaid\ngraph TD\n```\n\n```js\nconst a = 1;\n```\n\n'
-                    'Voir <add-footnote la source> et snake_case_name.\n')
+                    'Voir <# add footnote avec la source #> et <# todo #>, `<# en code #>`, <old-tag> et snake_case_name.\n')
         self.assertEqual(annotations.normalize(annotations.rendered_text(markdown)),
-                         'Titre gras Lire la doc et le guide. Fait A B 1 2 const a = 1; Voir add-footnote et snake_case_name.')
+                         'Titre gras Lire la doc et le guide. Fait A B 1 2 const a = 1; '
+                         'Voir add footnote avec l… et todo, <# en code #>, et snake_case_name.')
 
     @unittest.skipUnless(os.environ.get('LIVING_DOCUMENTATION_SOURCE') and shutil.which('node'),
                          'Définir LIVING_DOCUMENTATION_SOURCE (et avoir node) pour comparer au rendu du Module')
@@ -242,7 +243,8 @@ process.stdout.write(html);
             runner.write_text(script, encoding='utf-8')
             html = subprocess.run(['node', str(runner)], input=markdown, text=True, capture_output=True, check=True).stdout
         html = re.sub(r'<div class="ld-mermaid.*?</div>', '', html, flags=re.S)
-        html = re.sub(r'<mark class="ld-tag-marker".*?data-tag="([^"]+)".*?</mark>', r'\1', html, flags=re.S)
+        # Une pastille affiche son libellé ; son title (le marqueur tel qu'écrit) contient des chevrons.
+        html = re.sub(r'<mark class="ld-tag-marker".*?data-src="[^"]*">(.*?)</mark>', r'\1', html, flags=re.S)
         text = re.sub(r'<[^>]+>', '', html)
         for entity, character in (('&#x3C;', '<'), ('&lt;', '<'), ('&gt;', '>'), ('&quot;', '"'), ('&amp;', '&')):
             text = text.replace(entity, character)

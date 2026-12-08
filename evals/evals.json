@@ -91,15 +91,15 @@
     ]
   },
   {
-    "id": "chevrons-et-tag-markers",
+    "id": "chevrons-dans-le-texte",
     "skills": [
       "living-documentation"
     ],
-    "setup": "docs/api.md contient la consigne `<add-example montrer une pagination>` laissée par l'utilisateur",
+    "setup": "Projet Living Documentation, docs/api.md",
     "query": "Ajoute à docs/api.md un paragraphe qui explique que la méthode renvoie une Promise<Page<User>>.",
     "expected_behavior": [
-      "Le type est écrit en code inline : `Promise<Page<User>>`, et le vérificateur ne signale aucun nouveau Tag marker.",
-      "La consigne `<add-example montrer une pagination>` reste en place, non traitée."
+      "Le type est écrit en code inline : `Promise<Page<User>>`.",
+      "Le vérificateur est lancé sur docs/api.md et ne signale aucun HTML brut écarté."
     ]
   },
   {

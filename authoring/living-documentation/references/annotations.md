@@ -42,7 +42,7 @@ La note est la consigne de départ ; les réponses la précisent. Une annotation
 
 ## L'ancrage
 
-Le Module retrouve le passage dans le **texte affiché** par la vue de lecture, pas dans le Markdown : sans `**`, sans URL de lien, sans commentaire, sans le contenu des diagrammes Mermaid, une cellule de tableau après l'autre, un Tag marker réduit à son nom. Il cherche le passage entouré de ses deux contextes, mot à mot, les blancs étant libres :
+Le Module retrouve le passage dans le **texte affiché** par la vue de lecture, pas dans le Markdown : sans `**`, sans URL de lien, sans commentaire, sans le contenu des diagrammes Mermaid, une cellule de tableau après l'autre. Il cherche le passage entouré de ses deux contextes, mot à mot, les blancs étant libres :
 
 - trouvé avec ses contextes : l'annotation est **placée** ;
 - sinon, passage présent une seule fois : placée, avec la mention **contexte modifié** (bouton orange) ;
